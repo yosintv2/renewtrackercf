@@ -6,6 +6,9 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   output: "static",
   trailingSlash: "never",
+  build: {
+    format: "file",
+  },
   integrations: [react(), sitemap({
     changefreq: "weekly",
     lastmod: new Date(),
