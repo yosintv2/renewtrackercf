@@ -104,7 +104,7 @@ export default function DomainExpiryCalculator() {
                   {domains.length > 1 && (
                     <button
                       onClick={() => removeRow(domain.id)}
-                      className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                      className="p-2 text-gray-400 hover:text-gray-500 transition-colors"
                       aria-label="Remove domain"
                     >
                       <Trash2 size={16} />
@@ -124,10 +124,10 @@ export default function DomainExpiryCalculator() {
                       className={cn(
                         "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium",
                         daysLeft < 0
-                          ? "bg-red-100 text-red-700"
+                          ? "bg-gray-100 text-gray-700"
                           : daysLeft <= 30
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
+                            ? "bg-gray-100 text-gray-700"
+                            : "bg-blue-100 text-blue-700"
                       )}
                     >
                       {daysLeft < 0

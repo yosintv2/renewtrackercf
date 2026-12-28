@@ -11,41 +11,54 @@ const categoryLabels: Record<string, string> = {
 };
 ---
 
-<BaseLayout title="6 Free Subscription & Renewal Tools: Calculators, Checkers & Planners" description="Free subscription cost calculator, domain expiry checker, hosting renewal calculator, and renewal reminder planner. Track all recurring payments — no signup needed.">
-  <div class="min-h-screen bg-white">
-    <Navbar currentPath={Astro.url.pathname} />
+<BaseLayout title={`${tools.length} Free Subscription & Renewal Tools: Calculators, Checkers & Planners`} description="Free subscription cost calculator, domain expiry checker, hosting renewal calculator, and renewal reminder planner. Track all recurring payments — no signup needed.">
+  <Navbar currentPath={Astro.url.pathname} />
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-      <header class="mb-12 text-center">
-        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight mb-3">Free Renewal Tools</h1>
-        <p class="text-lg text-gray-500 max-w-2xl mx-auto">Calculate subscription costs, check domain expiry dates, and plan renewal reminders — all free, no account required.</p>
-      </header>
-
-      <div class="space-y-10">
-        {Object.entries(categoryLabels).map(([catKey, catLabel]) => {
-          const filtered = tools.filter((t) => t.category === catKey);
-          if (filtered.length === 0) return null;
-          return (
-            <section>
-              <h2 class="text-xl font-bold text-gray-900 mb-5">{catLabel}</h2>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filtered.map((tool) => (
-                  <a
-                    key={tool.slug}
-                    href={`/tools/${tool.slug}`}
-                    class="group bg-white border border-gray-200 rounded-2xl p-5 hover:border-blue-200 hover:shadow-sm transition-all"
-                  >
-                    <h3 class="font-semibold text-gray-900 text-sm group-hover:text-blue-600 transition-colors mb-1.5">{tool.title}</h3>
-                    <p class="text-xs text-gray-500 leading-relaxed line-clamp-2">{tool.description}</p>
-                  </a>
-                ))}
-              </div>
-            </section>
-          );
-        })}
+  <main class="rt-page">
+    <header class="rt-index-hero">
+      <p class="rt-kicker">Free tools</p>
+      <h1>Renewal tools that do <em class="rt-grad" style="font-style: normal">the math</em></h1>
+      <p>Calculate subscription costs, check domain expiry dates, and plan renewal reminders — all free, no account required.</p>
+      <div class="rt-index-stats">
+        <span class="rt-index-stat"><strong>{tools.length}</strong> free tools</span>
+        <span class="rt-index-stat"><strong>$0</strong> forever</span>
+        <span class="rt-index-stat"><strong>0</strong> signups needed</span>
       </div>
+    </header>
+
+    <div style="margin-bottom: 46px">
+      {Object.entries(categoryLabels).map(([catKey, catLabel]) => {
+        const filtered = tools.filter((t) => t.category === catKey);
+        if (filtered.length === 0) return null;
+        return (
+          <section style="margin-bottom: 34px">
+            <div class="rt-subhead" style="margin-top: 0">
+              <h2>{catLabel}</h2>
+            </div>
+            <div class="rt-grid rt-grid--3">
+              {filtered.map((tool) => (
+                <a key={tool.slug} href={`/tools/${tool.slug}`} class="rt-link-card">
+                  <span class="rt-pill rt-pill--blue" style="align-self: flex-start">{tool.category}</span>
+                  <h3>{tool.title}</h3>
+                  <p>{tool.description}</p>
+                  <span class="rt-arrow">Open tool →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
 
-    <Footer />
-  </div>
+    <div class="rt-cta" style="margin-bottom: 56px">
+      <div class="rt-cta-mark">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+      </div>
+      <h2>Track everything automatically</h2>
+      <p>Create a free RenewTracker account to save your subscriptions and get reminders before every due date.</p>
+      <a href="/register" class="rt-btn rt-btn--light rt-btn--lg">Get started free</a>
+    </div>
+  </main>
+
+  <Footer />
 </BaseLayout>

@@ -2,11 +2,14 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import BlogCoverIcon from "../../components/BlogCoverIcon";
+import EditorialNote from "../../components/EditorialNote.astro";
 import { blogPosts, getBlogPost, getRelatedPosts, type BlogSection } from "../../lib/blog";
 
 const site = "https://www.renewtracker.net";
-const year = new Date().getFullYear();
+const year = 2027;
+const modified = "2026-12-28";
 
 export async function getStaticPaths() {
   return blogPosts.map((post) => ({
@@ -30,143 +33,139 @@ function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 }
 
-function renderSection(section: BlogSection, idx: number) {
+function renderSection(section: BlogSection) {
   switch (section.type) {
     case "h2":
-      return `<h2 class="text-xl sm:text-2xl font-bold text-gray-900 mt-10 mb-4">${section.text}</h2>`;
+      return `<h2>${section.text}</h2>`;
     case "h3":
-      return `<h3 class="text-lg font-bold text-gray-900 mt-8 mb-3">${section.text}</h3>`;
+      return `<h3>${section.text}</h3>`;
     case "p":
-      return `<p class="text-gray-600 leading-relaxed mb-4">${section.text}</p>`;
+      return `<p>${section.text}</p>`;
     case "ul":
-      return `<ul class="space-y-2 mb-6">${section.items?.map((item) =>
-        `<li class="flex items-start gap-3 text-gray-600"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0"></span><span>${item}</span></li>`
-      ).join("")}</ul>`;
+      return "<ul>" + (section.items || []).map((item) => "<li>" + item + "</li>").join("") + "</ul>";
     case "ol":
-      return `<ol class="space-y-3 mb-6">${section.items?.map((item, i) =>
-        `<li class="flex items-start gap-3 text-gray-600"><span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">${
-          i + 1
-        }</span><span>${item}</span></li>`
-      ).join("")}</ol>`;
+      return "<ol>" + (section.items || []).map((item) => "<li>" + item + "</li>").join("") + "</ol>";
     case "tip":
-      return `<div class="my-6 flex gap-3 bg-blue-50 border border-blue-200 rounded-2xl p-5"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600 flex-shrink-0 mt-0.5"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><div><p class="text-sm font-semibold text-blue-900 mb-1">Pro Tip</p><p class="text-sm text-blue-700 leading-relaxed">${section.text}</p></div></div>`;
+      return `<div class="rt-callout"><span class="rt-callout-icon">Pro tip</span><div><p>${section.text}</p></div></div>`;
     case "warning":
-      return `<div class="my-6 flex gap-3 bg-yellow-50 border border-yellow-200 rounded-2xl p-5"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-600 flex-shrink-0 mt-0.5"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg><div><p class="text-sm font-semibold text-yellow-900 mb-1">Important</p><p class="text-sm text-yellow-700 leading-relaxed">${section.text}</p></div></div>`;
+      return `<div class="rt-callout rt-callout--warn"><span class="rt-callout-icon">Important</span><div><p>${section.text}</p></div></div>`;
     default:
       return "";
   }
 }
 ---
 
-<BaseLayout title={post.title + ` (${year} Guide)`} description={post.excerpt} canonical={site + "/blog/" + post.slug} breadcrumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}>
+<BaseLayout title={post.title + ` (${year} Guide)`} description={post.excerpt} canonical={site + "/blog/" + post.slug} type="article" publishedTime={post.date} modifiedTime={modified} breadcrumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}>
   <script type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
     description: post.excerpt,
-    author: { "@type": "Organization", name: "RenewTracker" },
-    publisher: { "@type": "Organization", name: "RenewTracker" },
+    inLanguage: "en",
+    author: { "@type": "Organization", name: "RenewTracker Editorial Team", url: site + "/about" },
+    publisher: { "@type": "Organization", name: "RenewTracker", url: site, logo: { "@type": "ImageObject", url: site + "/apple-icon.png" } },
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: modified,
+    isPartOf: { "@type": "WebSite", "@id": site + "/#website", name: "RenewTracker", url: site },
     mainEntityOfPage: { "@type": "WebPage", "@id": site + "/blog/" + post.slug },
+    url: site + "/blog/" + post.slug,
   })} />
-  <div class="min-h-screen bg-white">
-    <Navbar currentPath={Astro.url.pathname} />
 
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-      <a href="/blog" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600 transition-colors mb-8">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-        Back to Blog
-      </a>
+  <Navbar currentPath={Astro.url.pathname} />
 
-      <header class="mb-10">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="text-xs font-semibold px-3 py-1 bg-blue-100 text-blue-700 rounded-full">{post.category}</span>
-          <span class="text-xs text-gray-400 flex items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            {post.readTime}
-          </span>
-          <span class="text-xs text-gray-400 flex items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-            {formatDate(post.date)}
-          </span>
-        </div>
+  <div class="rt-crumbs">
+    <div class="rt-page rt-page--narrow">
+      <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} />
+    </div>
+  </div>
 
-        <div class="flex items-start gap-5 mb-6">
-                  <BlogCoverIcon icon={post.coverEmoji} size="lg" />
-                  <h1 class="text-2xl sm:text-4xl font-bold text-gray-900 leading-tight">{post.title}</h1>
-        </div>
-
-        <p class="text-lg text-gray-500 leading-relaxed border-l-4 border-blue-400 pl-5 py-1">{post.excerpt}</p>
-      </header>
-
-      <hr class="border-gray-100 mb-8" />
-
-      <article class="prose-sm" set:html={post.content.map((section, idx) => renderSection(section, idx)).join("")} />
-
-      <div class="mt-12 bg-gray-50 border border-gray-200 rounded-2xl p-6 sm:p-7">
-        <h3 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
-          Track specific subscriptions
-        </h3>
-        <div class="flex flex-wrap gap-2">
-          <a href="/track/netflix" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Netflix</a>
-          <a href="/track/spotify" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Spotify</a>
-          <a href="/track/chatgpt-plus" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">ChatGPT</a>
-          <a href="/track/disney-plus" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Disney+</a>
-          <a href="/track/hbo-max" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">HBO Max</a>
-          <a href="/track/github-copilot" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">GitHub Copilot</a>
-          <a href="/track/nordvpn" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">NordVPN</a>
-          <a href="/track/microsoft-365" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Microsoft 365</a>
-          <a href="/track/adobe-creative-cloud" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Adobe CC</a>
-          <a href="/track/notion" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Notion</a>
-          <a href="/tools/subscription-calculator" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Subscription Calculator</a>
-          <a href="/tools/domain-expiry-calculator" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Domain Expiry Checker</a>
-        </div>
+  <main class="rt-article">
+    <header class="rt-article-head">
+      <div class="rt-article-meta">
+        <span class="rt-pill rt-pill--blue">{post.category}</span>
+        <span class="rt-pill">{post.readTime}</span>
+        <span class="rt-meta-dot" aria-hidden="true"></span>
+        <span class="rt-meta-row" style="margin: 0">{formatDate(post.date)}</span>
       </div>
 
-      <div class="mt-14 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200 mx-auto mb-3"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
-        <h3 class="text-xl font-bold text-white mb-2">Track every subscription, renewal, and bill in one place</h3>
-        <p class="text-blue-200 text-sm mb-5">RenewTracker is the best free subscription tracker with email reminders before every payment — streaming, rent, loans, BNPL, and domain renewals. Never miss a renewal again.</p>
-        <a href="/register" class="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
-          Get started free <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
+      <div style="display: flex; align-items: flex-start; gap: 18px; margin: 16px 0 14px">
+        <BlogCoverIcon icon={post.coverEmoji} size="lg" />
+        <h1 style="margin: 0">{post.title}</h1>
       </div>
 
-      <div class="mt-10 grid grid-cols-2 gap-4">
-        {prevPost ? (
-          <a href={`/blog/${prevPost.slug}`} class="group flex flex-col gap-1 p-4 border border-gray-100 rounded-xl hover:border-blue-200 hover:bg-blue-50/50 transition-all">
-            <span class="text-xs text-gray-400 flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Previous</span>
-            <span class="text-sm font-semibold text-gray-700 group-hover:text-blue-700 line-clamp-2">{prevPost.title}</span>
-          </a>
-        ) : <div />}
-        {nextPost ? (
-          <a href={`/blog/${nextPost.slug}`} class="group flex flex-col gap-1 p-4 border border-gray-100 rounded-xl hover:border-blue-200 hover:bg-blue-50/50 transition-all text-right">
-            <span class="text-xs text-gray-400 flex items-center gap-1 justify-end">Next <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-            <span class="text-sm font-semibold text-gray-700 group-hover:text-blue-700 line-clamp-2">{nextPost.title}</span>
-          </a>
-        ) : <div />}
+      <p class="rt-article-lead">{post.excerpt}</p>
+    </header>
+
+    <EditorialNote />
+
+    <article class="rt-body" set:html={post.content.map((section) => renderSection(section)).join("")} />
+
+    <div class="rt-links-panel">
+      <h3>Track specific subscriptions</h3>
+      <div class="rt-chips">
+        <a href="/track/netflix" class="rt-chip">Netflix</a>
+        <a href="/track/spotify" class="rt-chip">Spotify</a>
+        <a href="/track/chatgpt-plus" class="rt-chip">ChatGPT</a>
+        <a href="/track/disney-plus" class="rt-chip">Disney+</a>
+        <a href="/track/hbo-max" class="rt-chip">HBO Max</a>
+        <a href="/track/github-copilot" class="rt-chip">GitHub Copilot</a>
+        <a href="/track/nordvpn" class="rt-chip">NordVPN</a>
+        <a href="/track/microsoft-365" class="rt-chip">Microsoft 365</a>
+        <a href="/track/adobe-creative-cloud" class="rt-chip">Adobe CC</a>
+        <a href="/track/notion" class="rt-chip">Notion</a>
+        <a href="/tools/subscription-calculator" class="rt-chip">Subscription calculator</a>
+        <a href="/tools/domain-expiry-calculator" class="rt-chip">Domain expiry checker</a>
       </div>
     </div>
 
-    {related.length > 0 && (
-      <div class="bg-gray-50 py-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h3 class="text-xl font-bold text-gray-900 mb-6">More articles</h3>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {related.map((p) => (
-              <a key={p.slug} href={`/blog/${p.slug}`} class="group bg-white border border-gray-100 rounded-2xl p-5 hover:border-blue-200 hover:shadow-md transition-all">
-                <BlogCoverIcon icon={p.coverEmoji} size="sm" />
-                <p class="text-xs font-semibold text-blue-600 mb-1">{p.category}</p>
-                <h4 class="font-bold text-gray-900 text-sm leading-snug group-hover:text-blue-700 transition-colors line-clamp-2">{p.title}</h4>
-              </a>
-            ))}
-          </div>
+    <div class="rt-cta" style="margin-top: 36px">
+      <div class="rt-cta-mark">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+      </div>
+      <h2>Track every subscription, renewal, and bill in one place</h2>
+      <p>RenewTracker is the best free subscription tracker with email reminders before every payment — streaming, rent, loans, BNPL, and domain renewals. Never miss a renewal again.</p>
+      <a href="/register" class="rt-btn rt-btn--light rt-btn--lg">Get started free</a>
+    </div>
+
+    <nav class="rt-prevnext" aria-label="More articles">
+      {prevPost ? (
+        <a href={`/blog/${prevPost.slug}`}>
+          <small>← Previous</small>
+          <strong>{prevPost.title}</strong>
+        </a>
+      ) : <span></span>}
+      {nextPost ? (
+        <a href={`/blog/${nextPost.slug}`} class="is-next">
+          <small>Next →</small>
+          <strong>{nextPost.title}</strong>
+        </a>
+      ) : <span></span>}
+    </nav>
+  </main>
+
+  {related.length > 0 && (
+    <section class="rt-section rt-section--alt" style="margin-top: 40px">
+      <div class="rt-page">
+        <div class="rt-section-head">
+          <p class="rt-kicker">Keep reading</p>
+          <h2>More <em>articles</em></h2>
+        </div>
+        <div class="rt-grid rt-grid--3">
+          {related.map((p) => (
+            <a key={p.slug} href={`/blog/${p.slug}`} class="rt-article-card">
+              <div class="rt-cover"><BlogCoverIcon icon={p.coverEmoji} size="sm" /></div>
+              <div class="rt-article-meta">
+                <span class="rt-pill rt-pill--blue">{p.category}</span>
+                <span class="rt-pill">{p.readTime}</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.excerpt}</p>
+            </a>
+          ))}
         </div>
       </div>
-    )}
+    </section>
+  )}
 
-    <Footer />
-  </div>
+  <Footer />
 </BaseLayout>

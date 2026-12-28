@@ -8,7 +8,7 @@ import CalendarContent from "./CalendarContent";
 import SettingsContent from "./SettingsContent";
 import PaymentHistoryContent from "./PaymentHistoryContent";
 
-const colors = ["bg-blue-500", "bg-purple-500", "bg-green-500", "bg-rose-500", "bg-orange-500"];
+const colors = ["bg-blue-500", "bg-blue-500", "bg-blue-500", "bg-gray-500", "bg-gray-500"];
 
 function CurrencySelector() {
   const { code, setCurrency } = useCurrency();
@@ -161,7 +161,7 @@ function Sidebar({ currentPage, onClose }: { currentPage: string; onClose: () =>
                   <item.icon className={`w-4 h-4 flex-shrink-0 ${active ? "text-white" : "text-gray-400 group-hover:text-gray-600"}`} />
                   <span className="flex-1">{item.label}</span>
                   {item.badge && (
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ${active ? "bg-white/25 text-white" : item.badgeVariant === "alert" ? "bg-red-100 text-red-600" : "bg-gray-100 text-gray-600"}`}>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ${active ? "bg-white/25 text-white" : item.badgeVariant === "alert" ? "bg-gray-100 text-gray-600" : "bg-gray-100 text-gray-600"}`}>
                       {item.badge}
                     </span>
                   )}
@@ -181,7 +181,7 @@ function Sidebar({ currentPage, onClose }: { currentPage: string; onClose: () =>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-gray-900 truncate leading-none">{userName}</p>
           </div>
-          <button onClick={handleLogout} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors" title="Sign out">
+          <button onClick={handleLogout} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-gray-300 hover:text-gray-500 hover:bg-gray-50 transition-colors" title="Sign out">
             <LogOut className="w-4 h-4" />
           </button>
         </div>

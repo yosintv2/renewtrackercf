@@ -1,3 +1,8 @@
+import { extraSubscriptions } from "./extra-subscriptions";
+import { globalSubscriptions } from "./global-subscriptions";
+import { moreGlobalSubscriptions } from "./more-global-subscriptions";
+import { globalRemainingSubscriptions } from "./global-remaining-subscriptions";
+
 export type SubscriptionEntry = {
   slug: string;
   name: string;
@@ -9,9 +14,14 @@ export type SubscriptionEntry = {
   cancellationTips: string[];
   faq: { q: string; a: string }[];
   url?: string;
+  discontinued?: {
+    message: string;
+    alternativeSlug?: string;
+    alternativeName?: string;
+  };
 };
 
-export const subscriptions: SubscriptionEntry[] = [
+const baseSubscriptions: SubscriptionEntry[] = [
   // ===== Communication =====
   {
     slug: "discord-nitro",
@@ -182,40 +192,6 @@ export const subscriptions: SubscriptionEntry[] = [
       },
     ],
     url: "https://business.whatsapp.com",
-  },
-  {
-    slug: "zoom-one",
-    name: "Zoom One",
-    category: "communication",
-    description:
-      "Zoom One bundles Meetings, Phone, Whiteboard, and Team Chat into a single subscription for hybrid and remote work teams.",
-    pricing: "$14.99/user/month (Pro) to $25.99/user/month (Enterprise Bundle)",
-    billingCycle: "Monthly & Annual",
-    renewalTips: [
-      "Annual billing saves approximately 20% compared to monthly billing for Zoom One plans.",
-      "Review your user count before renewal — Zoom bills per licensed user, and inactive users still count.",
-      "Zoom One bundles include cloud recording storage; check your usage to avoid overage fees.",
-    ],
-    cancellationTips: [
-      "Cancel through the Zoom web portal under Account Management > Billing.",
-      "Downgrade to the free Basic plan if you only need 40-minute group meetings.",
-      "Cloud recordings remain accessible for the retention period even after cancellation.",
-    ],
-    faq: [
-      {
-        q: "Can I keep my Zoom Phone number after canceling?",
-        a: "No, Zoom Phone numbers are released back to the pool upon cancellation unless ported out.",
-      },
-      {
-        q: "What happens to my team chat history after cancellation?",
-        a: "Chat history is preserved for 30 days post-cancellation in read-only mode.",
-      },
-      {
-        q: "Is Zoom One available for a single user?",
-        a: "Yes, Zoom One Pro supports single users, while Business plans require a minimum of 10 licenses.",
-      },
-    ],
-    url: "https://zoom.us/pricing",
   },
 
   // ===== Entertainment =====
@@ -836,9 +812,15 @@ export const subscriptions: SubscriptionEntry[] = [
     name: "Funimation",
     category: "entertainment",
     description:
-      "Funimation is the leading distributor of English-dubbed anime, offering thousands of hours of dubbed and subtitled series and films.",
-    pricing: "$7.99/month (Premium) or $99.99/year",
+      "Funimation was a leading distributor of English-dubbed anime. The service shut down and its catalog moved to Crunchyroll.",
+    pricing: "No longer available — was $7.99/month or $99.99/year",
     billingCycle: "Monthly & Annual",
+    discontinued: {
+      message:
+        "Funimation shut down in 2024 and its library moved to Crunchyroll. New Funimation subscriptions are no longer sold and existing plans can no longer be renewed.",
+      alternativeSlug: "crunchyroll",
+      alternativeName: "Crunchyroll",
+    },
     renewalTips: [
       "Funimation is merging with Crunchyroll — consider switching before your next renewal.",
       "Annual Premium Plus at $99.99/year includes offline viewing and 5 simultaneous streams.",
@@ -2992,24 +2974,8 @@ export const subscriptions: SubscriptionEntry[] = [
     url: "https://monday.com",
   },
   {
-    slug: "slack",
-    name: "Slack",
-    category: "communication",
-    description: "Slack is a messaging platform for business communication with channels, direct messages, file sharing, and thousands of app integrations.",
-    pricing: "$7.25/month (Pro) or $12.50/month (Business+)",
-    billingCycle: "Monthly & Annual",
-    renewalTips: ["Annual billing saves about 17% on Pro and Business+ plans.", "Slack is free for unlimited users with limited message history (90 days) and 10 app integrations.", "Business+ adds SAML SSO, 99.99% uptime SLA, and 20GB file storage per user."],
-    cancellationTips: ["Cancel via Slack under 'Settings & Administration' > 'Workspace Settings' > 'Plan'.", "Your workspace reverts to the free tier with limited message history after cancellation.", "Export your workspace data before canceling — Slack allows exports in various formats."],
-    faq: [
-      { q: "What happens to my messages if I cancel Slack Pro?", a: "Your messages are retained but become searchable only within the free tier's 90-day history limit." },
-      { q: "Can I use Slack for free forever?", a: "Yes, Slack's free tier is unlimited for small teams with the main limitation being message history." },
-      { q: "Does Slack integrate with Google Drive?", a: "Yes, Slack integrates deeply with Google Drive, allowing file previews and sharing without leaving the app." },
-    ],
-    url: "https://slack.com",
-  },
-  {
     slug: "zoom",
-    name: "Zoom One",
+    name: "Zoom",
     category: "communication",
     description: "Zoom One provides video conferencing with HD video and audio, breakout rooms, cloud recording, and team chat for businesses and individuals.",
     pricing: "$13.32/month (Pro) to $21.39/month (Business)",
@@ -3554,4 +3520,12 @@ export const subscriptions: SubscriptionEntry[] = [
     ],
     url: "https://www.hostgator.com",
   },
+];
+
+export const subscriptions: SubscriptionEntry[] = [
+  ...baseSubscriptions,
+  ...extraSubscriptions,
+  ...globalSubscriptions,
+  ...moreGlobalSubscriptions,
+  ...globalRemainingSubscriptions,
 ];

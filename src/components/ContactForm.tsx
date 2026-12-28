@@ -19,8 +19,8 @@ export default function ContactForm() {
 
   if (sent) {
     return (
-      <div class="flex flex-col items-center justify-center py-14 text-center bg-green-50 rounded-2xl border border-green-100">
-        <CheckCircle2 class="w-12 h-12 text-green-500 mb-4" />
+      <div class="flex flex-col items-center justify-center py-14 text-center bg-blue-50 rounded-2xl border border-blue-100">
+        <CheckCircle2 class="w-12 h-12 text-blue-500 mb-4" />
         <h3 class="font-bold text-gray-900 mb-2">Message opened in your email app</h3>
         <p class="text-sm text-gray-500 max-w-xs">
           If it didn&apos;t open, email us directly at{" "}
@@ -47,7 +47,7 @@ export default function ContactForm() {
           />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1.5">Email <span class="text-red-400">*</span></label>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Email <span class="text-gray-400">*</span></label>
           <input
             type="email"
             required
@@ -59,7 +59,7 @@ export default function ContactForm() {
         </div>
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1.5">Message <span class="text-red-400">*</span></label>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">Message <span class="text-gray-400">*</span></label>
         <textarea
           required
           value={message}

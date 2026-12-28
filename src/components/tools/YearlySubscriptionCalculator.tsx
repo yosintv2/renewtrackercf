@@ -119,7 +119,7 @@ export default function YearlySubscriptionCalculator() {
               {subs.length > 1 && (
                 <button
                   onClick={() => removeRow(sub.id)}
-                  className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                  className="p-2 text-gray-400 hover:text-gray-500 transition-colors"
                   aria-label="Remove"
                 >
                   <Trash2 size={16} />
@@ -152,9 +152,9 @@ export default function YearlySubscriptionCalculator() {
               <p className="text-2xl font-bold text-gray-900">{formatCurrency(totalAnnualBilling)}</p>
               <p className="text-xs text-gray-400 mt-1">per year</p>
             </div>
-            <div className={cn("border rounded-xl p-5 text-center", totalSavings > 0 ? "bg-green-50 border-green-200" : "bg-white border-gray-200")}>
+            <div className={cn("border rounded-xl p-5 text-center", totalSavings > 0 ? "bg-blue-50 border-blue-200" : "bg-white border-gray-200")}>
               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Potential Savings</p>
-              <p className={cn("text-2xl font-bold", totalSavings > 0 ? "text-green-700" : "text-gray-900")}>
+              <p className={cn("text-2xl font-bold", totalSavings > 0 ? "text-blue-700" : "text-gray-900")}>
                 {totalSavings > 0 ? formatCurrency(totalSavings) : "$0"}
               </p>
               <p className="text-xs text-gray-400 mt-1">per year</p>
@@ -181,7 +181,7 @@ export default function YearlySubscriptionCalculator() {
                       <td className="py-3 pr-4 capitalize">{r.cycle}</td>
                       <td className="py-3 pr-4">{formatCurrency(r.monthlyTotal)}</td>
                       <td className="py-3 pr-4">{formatCurrency(r.annualTotal)}</td>
-                      <td className={cn("py-3", r.savings > 0 ? "text-green-600 font-medium" : "text-gray-400")}>
+                      <td className={cn("py-3", r.savings > 0 ? "text-blue-600 font-medium" : "text-gray-400")}>
                         {r.savings > 0 ? formatCurrency(r.savings) : "-"}
                       </td>
                     </tr>

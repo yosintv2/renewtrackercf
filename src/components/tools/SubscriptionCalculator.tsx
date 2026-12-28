@@ -96,7 +96,7 @@ export default function SubscriptionCalculator() {
               {subs.length > 1 && (
                 <button
                   onClick={() => removeRow(sub.id)}
-                  className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                  className="p-2 text-gray-400 hover:text-gray-500 transition-colors"
                   aria-label="Remove subscription"
                 >
                   <Trash2 size={16} />

@@ -7,39 +7,83 @@ export interface Props {
   canonical?: string;
   ogImage?: string;
   breadcrumbs?: { label: string; href?: string }[];
+  type?: "website" | "article";
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
 const site = "https://www.renewtracker.net";
 const defaultTitle = "RenewTracker — Never Miss a Subscription Payment";
 const defaultDesc = "Track every subscription, bill, rent, loan, and recurring payment in one place. Free email reminders before every due date — Netflix, Spotify, rent, domains, BNPL, and more. Forever free.";
-const { title = defaultTitle, description = defaultDesc, canonical, ogImage = "/apple-icon.png", breadcrumbs } = Astro.props;
+const {
+  title = defaultTitle,
+  description = defaultDesc,
+  canonical,
+  ogImage = "/apple-icon.png",
+  breadcrumbs,
+  type = "website",
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
 
 const pageTitle = title.includes("RenewTracker") ? title : `${title} — RenewTracker`;
 
-const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : Astro.url.pathname + "/";
+const pathname = Astro.url.pathname === "/" ? "/" : Astro.url.pathname.replace(/\/+$/, "");
+const defaultCanonical = site + pathname;
+const canonicalUrl = canonical
+  ? (canonical === site + "/" ? canonical : canonical.replace(/\/+$/, ""))
+  : defaultCanonical;
 
-const author = "RenewTracker Team";
-const publisher = "RenewTracker";
+const jsonLd: Record<string, unknown>[] = [];
 
-const jsonLd = [];
+jsonLd.push({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": site + "/#organization",
+  name: "RenewTracker",
+  url: site,
+  logo: {
+    "@type": "ImageObject",
+    url: site + "/apple-icon.png",
+    width: 512,
+    height: 512,
+  },
+  email: "hello@renewtracker.net",
+  sameAs: ["https://t.me/renewtracker"],
+});
 
 jsonLd.push({
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": site + "/#website",
   name: "RenewTracker",
   url: site,
   description: defaultDesc,
-  applicationCategory: "FinanceApplication",
-  operatingSystem: "Web",
-  author: { "@type": "Organization", name: "RenewTracker" },
-  publisher: { "@type": "Organization", name: "RenewTracker" },
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: "en",
+  publisher: { "@id": site + "/#organization" },
 });
+
+if (pathname === "/") {
+  jsonLd.push({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "RenewTracker",
+    url: site,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web",
+    description: defaultDesc,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@id": site + "/#organization" },
+  });
+}
 
 if (breadcrumbs && breadcrumbs.length > 0) {
   jsonLd.push({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": site + pathname + "#breadcrumbs",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: site + "/" },
       ...breadcrumbs.map((b, i) => ({
@@ -61,18 +105,18 @@ if (breadcrumbs && breadcrumbs.length > 0) {
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content="subscription tracker, subscription manager, renewal reminder, free subscription tracker, domain renewal tracker, bill reminder, recurring payment tracker, BNPL tracker" />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#2563eb" />
-    <link rel="canonical" href={canonical || site + Astro.url.pathname} />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+    <meta name="theme-color" content="#f4f1e8" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site index" />
+    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Full site content for LLMs" />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-icon.png" />
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical || site + Astro.url.pathname} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={site + ogImage} />
     <meta property="og:site_name" content="RenewTracker" />
     <meta property="og:locale" content="en_US" />
@@ -81,6 +125,13 @@ if (breadcrumbs && breadcrumbs.length > 0) {
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={site + ogImage} />
+    {type === "article" && publishedTime && (
+      <>
+        <meta property="article:published_time" content={publishedTime} />
+        {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+        <meta property="article:author" content="RenewTracker Editorial Team" />
+      </>
+    )}
 
     {jsonLd.length === 1 ? (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd[0])} />
@@ -96,21 +147,15 @@ if (breadcrumbs && breadcrumbs.length > 0) {
       gtag('config', 'G-GVZZSHSQM0');
     </script>
 
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <style>
-      @font-face {
-        font-family: 'Geist';
-        src: url('https://api.fontshare.com/v2/css?f[]=geist@400,500,600,700&display=swap') format('woff2');
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Geist Mono';
-        src: url('https://api.fontshare.com/v2/css?f[]=geist-mono@400,500,700&display=swap') format('woff2');
-        font-display: swap;
-      }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="min-h-full flex flex-col">
-    <slot />
+    <a class="rt-skip" href="#main">Skip to content</a>
+    <div id="main"><slot /></div>
   </body>
 </html>

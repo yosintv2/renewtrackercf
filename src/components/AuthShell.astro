@@ -1,0 +1,46 @@
+---
+interface Props {
+  sideHeading: string;
+  sideText: string;
+  bullets?: string[];
+  tagline?: string;
+}
+
+const { sideHeading, sideText, bullets = [], tagline = "Free for everyone, forever." } = Astro.props;
+---
+
+<div class="rt-auth">
+  <aside class="rt-auth-side">
+    <a href="/" class="rt-auth-brand" aria-label="RenewTracker — home">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" class="rt-brand-mark" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M16 5.5L25 8.5V16C25 22 21 26 16 27.5C11 26 7 22 7 16V8.5L16 5.5Z" fill="white"/></svg>
+      <span>RenewTracker</span>
+    </a>
+    <div>
+      <h2>{sideHeading}</h2>
+      <p>{sideText}</p>
+      {bullets.length > 0 && (
+        <ul class="rt-auth-bullets">
+          {bullets.map((b) => (
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>{b}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    <p class="rt-auth-tag">{tagline}</p>
+  </aside>
+
+  <div class="rt-auth-main">
+    <div class="rt-auth-card">
+      <a href="/" class="rt-auth-brand rt-auth-mobile-brand" aria-label="RenewTracker — home">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" class="rt-brand-mark" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M16 5.5L25 8.5V16C25 22 21 26 16 27.5C11 26 7 22 7 16V8.5L16 5.5Z" fill="white"/></svg>
+        <span style="color: var(--rt-ink)">RenewTracker</span>
+      </a>
+      <h1><slot name="heading" /></h1>
+      <p><slot name="sub" /></p>
+      <slot />
+    </div>
+  </div>
+</div>

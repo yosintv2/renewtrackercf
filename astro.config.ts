@@ -5,11 +5,26 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   output: "static",
+  trailingSlash: "never",
   integrations: [react(), sitemap({
     changefreq: "weekly",
     lastmod: new Date(),
     serialize: (page) => {
       const path = new URL(page.url).pathname.replace(/\/$/, "") || "/";
+      if (path.endsWith(".txt")) {
+        return undefined;
+      }
+      if (
+        path.startsWith("/dashboard") ||
+        path.startsWith("/api") ||
+        path === "/admin" ||
+        ["/login", "/register", "/forgot-password", "/reset-password", "/404"].includes(path)
+      ) {
+        return undefined;
+      }
+      if (path !== "/") {
+        page = { ...page, url: page.url.replace(/\/+$/, "") };
+      }
       if (path === "/") {
         return { ...page, priority: 1.0, changefreq: "weekly" };
       }

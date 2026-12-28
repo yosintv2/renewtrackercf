@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<BaseLayout noindex title="Page not found (404) — RenewTracker" description="The page you were looking for could not be found. Browse subscription guides, free calculators, and comparisons on RenewTracker.">
+  <Navbar currentPath={Astro.url.pathname} />
+  <main class="rt-page" style="padding: clamp(60px, 10vw, 120px) 22px; text-align: center">
+    <p class="rt-kicker" style="justify-content: center">Error 404</p>
+    <h1 style="font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -0.05em; line-height: 1; margin: 12px 0 14px">Page not found</h1>
+    <p style="max-width: 520px; margin: 0 auto 26px; color: var(--rt-muted); line-height: 1.7">
+      That page does not exist or may have moved. Start from our subscription price guides, free calculators, or the homepage.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
+      <a href="/track" class="rt-btn rt-btn--blue">Browse subscription guides</a>
+      <a href="/tools" class="rt-btn rt-btn--ghost">Free tools</a>
+      <a href="/" class="rt-btn rt-btn--ghost">Home</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

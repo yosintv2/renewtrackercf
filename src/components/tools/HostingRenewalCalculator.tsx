@@ -114,7 +114,7 @@ export default function HostingRenewalCalculator() {
               {plans.length > 1 && (
                 <button
                   onClick={() => removeRow(plan.id)}
-                  className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                  className="p-2 text-gray-400 hover:text-gray-500 transition-colors"
                   aria-label="Remove plan"
                 >
                   <Trash2 size={16} />
@@ -191,7 +191,7 @@ export default function HostingRenewalCalculator() {
           </div>
 
           {rows.some((r) => r.renewal > r.intro) && (
-            <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">
+            <div className="mt-6 bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-800">
               <p className="font-semibold mb-1">Price increase alert</p>
               <p>
                 Some plans have renewal prices higher than their introductory prices.

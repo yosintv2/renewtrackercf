@@ -112,7 +112,7 @@ export default function RenewalReminderTool() {
                   {services.length > 1 && (
                     <button
                       onClick={() => removeRow(svc.id)}
-                      className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                      className="p-2 text-gray-400 hover:text-gray-500 transition-colors"
                       aria-label="Remove service"
                     >
                       <Trash2 size={16} />
@@ -136,10 +136,10 @@ export default function RenewalReminderTool() {
                       className={cn(
                         "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
                         daysToReminder < 0
-                          ? "bg-red-100 text-red-700"
+                          ? "bg-gray-100 text-gray-700"
                           : daysToReminder <= 7
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
+                            ? "bg-gray-100 text-gray-700"
+                            : "bg-blue-100 text-blue-700"
                       )}
                     >
                       {daysToReminder < 0
@@ -180,11 +180,11 @@ export default function RenewalReminderTool() {
                     className={cn(
                       "flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center",
                       reminder && daysUntil(reminder.toISOString().split("T")[0]) < 0
-                        ? "bg-red-100"
+                        ? "bg-gray-100"
                         : "bg-blue-100"
                     )}
                   >
-                    <Bell size={18} className={reminder && daysUntil(reminder.toISOString().split("T")[0]) < 0 ? "text-red-600" : "text-blue-600"} />
+                    <Bell size={18} className={reminder && daysUntil(reminder.toISOString().split("T")[0]) < 0 ? "text-gray-600" : "text-blue-600"} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 truncate">{svc.name}</p>
@@ -204,7 +204,7 @@ export default function RenewalReminderTool() {
                         <p
                           className={cn(
                             "text-xs",
-                            d < 0 ? "text-red-500" : d <= 30 ? "text-yellow-500" : "text-gray-400"
+                            d < 0 ? "text-gray-500" : d <= 30 ? "text-gray-500" : "text-gray-400"
                           )}
                         >
                           {d < 0 ? "Overdue" : d === 0 ? "Today" : `${d} days`}

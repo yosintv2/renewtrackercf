@@ -20,10 +20,10 @@ function formatCurrency(n: number): string {
 }
 
 const BENCHMARKS = [
-  { label: "Below average", max: 50, color: "text-green-600", bar: "bg-green-400" },
-  { label: "Average", max: 150, color: "text-yellow-600", bar: "bg-yellow-400" },
-  { label: "Above average", max: 300, color: "text-orange-600", bar: "bg-orange-400" },
-  { label: "High spender", max: Infinity, color: "text-red-600", bar: "bg-red-400" },
+  { label: "Below average", max: 50, color: "text-blue-600", bar: "bg-blue-400" },
+  { label: "Average", max: 150, color: "text-gray-600", bar: "bg-gray-400" },
+  { label: "Above average", max: 300, color: "text-gray-600", bar: "bg-gray-400" },
+  { label: "High spender", max: Infinity, color: "text-gray-600", bar: "bg-gray-400" },
 ];
 
 export default function MonthlySubscriptionCalculator() {
@@ -75,7 +75,7 @@ export default function MonthlySubscriptionCalculator() {
             {subs.length > 1 && (
               <button
                 onClick={() => removeRow(sub.id)}
-                className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                className="p-2 text-gray-400 hover:text-gray-500 transition-colors"
                 aria-label="Remove"
               >
                 <Trash2 size={16} />

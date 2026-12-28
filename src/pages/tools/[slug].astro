@@ -4,16 +4,28 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import FaqSection from "../../components/FaqSection.astro";
+import EditorialNote from "../../components/EditorialNote.astro";
 import SubscriptionCalculator from "../../components/tools/SubscriptionCalculator";
 import MonthlySubscriptionCalculator from "../../components/tools/MonthlySubscriptionCalculator";
 import YearlySubscriptionCalculator from "../../components/tools/YearlySubscriptionCalculator";
 import DomainExpiryCalculator from "../../components/tools/DomainExpiryCalculator";
 import HostingRenewalCalculator from "../../components/tools/HostingRenewalCalculator";
 import RenewalReminderTool from "../../components/tools/RenewalReminderTool";
+import MortgageCalculator from "../../components/tools/MortgageCalculator";
+import LoanRepaymentCalculator from "../../components/tools/LoanRepaymentCalculator";
+import CreditCardPayoffCalculator from "../../components/tools/CreditCardPayoffCalculator";
+import BNPLCalculator from "../../components/tools/BNPLCalculator";
+import PriceIncreaseCalculator from "../../components/tools/PriceIncreaseCalculator";
+import SubscriptionStackCalculator from "../../components/tools/SubscriptionStackCalculator";
+import CostPerUseCalculator from "../../components/tools/CostPerUseCalculator";
+import FamilyPlanSplitCalculator from "../../components/tools/FamilyPlanSplitCalculator";
+import AnnualVsMonthlyCalculator from "../../components/tools/AnnualVsMonthlyCalculator";
+import NextRenewalDateCalculator from "../../components/tools/NextRenewalDateCalculator";
+import CancellationSavingsCalculator from "../../components/tools/CancellationSavingsCalculator";
 import { tools } from "../../data/tools";
 
 const site = "https://www.renewtracker.net";
-const year = new Date().getFullYear();
+const year = 2027;
 
 export async function getStaticPaths() {
   return tools.map((tool) => ({
@@ -28,46 +40,111 @@ if (!tool) {
   return Astro.redirect("/404");
 }
 
+const modified = "2026-12-28";
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: tool.title,
+  description: tool.metaDescription,
+  url: `${site}/tools/${tool.slug}`,
+  applicationCategory: "UtilityApplication",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Organization", name: "RenewTracker Editorial Team", url: `${site}/about` },
+  publisher: { "@type": "Organization", name: "RenewTracker", url: site, logo: { "@type": "ImageObject", url: `${site}/apple-icon.png` } },
+  dateModified: modified,
+};
+const howToSchema = tool.howTo && tool.howTo.length > 0 ? {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: `How to use the ${tool.title}`,
+  description: tool.description,
+  step: tool.howTo.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
+  mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/tools/${tool.slug}` },
+} : null;
 ---
 
-<BaseLayout title={tool.title + " (" + year + ") — Free Online Tool"} description={tool.metaDescription} canonical={site + "/tools/" + tool.slug} breadcrumbs={[{ label: "Tools", href: "/tools" }, { label: tool.title }]}>
-  <div class="min-h-screen bg-white">
-    <Navbar currentPath={Astro.url.pathname} />
+<BaseLayout title={tool.title + " (" + year + ") — Free Online Tool"} description={tool.metaDescription} canonical={site + "/tools/" + tool.slug} modifiedTime={modified} breadcrumbs={[{ label: "Tools", href: "/tools" }, { label: tool.title }]}>
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  {howToSchema && <script type="application/ld+json" set:html={JSON.stringify(howToSchema)} />}
+  <Navbar currentPath={Astro.url.pathname} />
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-      <div class="mb-6">
-        <Breadcrumbs items={[{ label: "Tools", href: "/tools" }, { label: tool.title }]} />
+  <div class="rt-crumbs">
+    <div class="rt-page">
+      <Breadcrumbs items={[{ label: "Tools", href: "/tools" }, { label: tool.title }]} />
+    </div>
+  </div>
+
+  <main class="rt-article" style="max-width: 980px">
+    <header class="rt-article-head">
+      <div class="rt-article-meta">
+        <span class="rt-pill rt-pill--blue">{tool.category}</span>
+        <span class="rt-pill rt-pill--green">Free · No signup</span>
       </div>
+      <h1>{tool.title}</h1>
+      <p class="rt-article-lead">{tool.description}</p>
+    </header>
 
-      <header class="mb-10">
-        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight mb-3">{tool.title}</h1>
-        <p class="text-lg text-gray-500 leading-relaxed">{tool.description}</p>
-      </header>
+    <EditorialNote />
 
-      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-6 sm:p-8 mb-14">
-        {tool.component === "SubscriptionCalculator" && <SubscriptionCalculator client:load />}
-        {tool.component === "MonthlySubscriptionCalculator" && <MonthlySubscriptionCalculator client:load />}
-        {tool.component === "YearlySubscriptionCalculator" && <YearlySubscriptionCalculator client:load />}
-        {tool.component === "DomainExpiryCalculator" && <DomainExpiryCalculator client:load />}
-        {tool.component === "HostingRenewalCalculator" && <HostingRenewalCalculator client:load />}
-        {tool.component === "RenewalReminderTool" && <RenewalReminderTool client:load />}
+    <div class="rt-tool-frame">
+      {tool.component === "SubscriptionCalculator" && <SubscriptionCalculator client:load />}
+      {tool.component === "MonthlySubscriptionCalculator" && <MonthlySubscriptionCalculator client:load />}
+      {tool.component === "YearlySubscriptionCalculator" && <YearlySubscriptionCalculator client:load />}
+      {tool.component === "DomainExpiryCalculator" && <DomainExpiryCalculator client:load />}
+      {tool.component === "HostingRenewalCalculator" && <HostingRenewalCalculator client:load />}
+      {tool.component === "RenewalReminderTool" && <RenewalReminderTool client:load />}
+      {tool.component === "MortgageCalculator" && <MortgageCalculator client:load />}
+      {tool.component === "LoanRepaymentCalculator" && <LoanRepaymentCalculator client:load />}
+      {tool.component === "CreditCardPayoffCalculator" && <CreditCardPayoffCalculator client:load />}
+      {tool.component === "BNPLCalculator" && <BNPLCalculator client:load />}
+      {tool.component === "PriceIncreaseCalculator" && <PriceIncreaseCalculator client:load />}
+      {tool.component === "SubscriptionStackCalculator" && <SubscriptionStackCalculator client:load />}
+      {tool.component === "CostPerUseCalculator" && <CostPerUseCalculator client:load />}
+      {tool.component === "FamilyPlanSplitCalculator" && <FamilyPlanSplitCalculator client:load />}
+      {tool.component === "AnnualVsMonthlyCalculator" && <AnnualVsMonthlyCalculator client:load />}
+      {tool.component === "NextRenewalDateCalculator" && <NextRenewalDateCalculator client:load />}
+      {tool.component === "CancellationSavingsCalculator" && <CancellationSavingsCalculator client:load />}
+    </div>
+
+    {tool.howTo && tool.howTo.length > 0 && (
+      <div class="rt-body" style="margin-top: 28px">
+        <h2>How to use the {tool.title}</h2>
+        <ol>
+          {tool.howTo.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
       </div>
+    )}
 
-      <section class="mb-14">
-        <h2 class="text-xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h2>
-        <FaqSection items={tool.faq} />
-      </section>
+    <section>
+      <div class="rt-subhead">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <FaqSection items={tool.faq} />
+    </section>
 
-      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200 mx-auto mb-3"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
-        <h3 class="text-xl font-bold text-white mb-2">Start tracking your renewals today</h3>
-        <p class="text-blue-200 text-sm mb-5">Create a free account to save your calculations and get reminders before every due date.</p>
-        <a href="/register" class="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
-          Get started free <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
+    <div class="rt-links-panel">
+      <h3>More free tools</h3>
+      <div class="rt-chips">
+        {tools.filter((t) => t.slug !== tool.slug).map((t) => (
+          <a href={`/tools/${t.slug}`} class="rt-chip">{t.title}</a>
+        ))}
       </div>
     </div>
 
-    <Footer />
-  </div>
+    <div class="rt-cta" style="margin-top: 36px">
+      <div class="rt-cta-mark">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+      </div>
+      <h2>Start tracking your renewals today</h2>
+      <p>Create a free account to save your calculations and get reminders before every due date.</p>
+      <a href="/register" class="rt-btn rt-btn--light rt-btn--lg">Get started free</a>
+    </div>
+  </main>
+
+  <Footer />
 </BaseLayout>

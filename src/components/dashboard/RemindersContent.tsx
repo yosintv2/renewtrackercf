@@ -40,25 +40,25 @@ function ReminderRow({ s, fmt }: { s: Subscription; fmt: (n: number) => string }
   const isWarning = days > 3 && days <= 15;
   const isUpcoming = days > 15 && days <= 30;
 
-  const rowBg = isOverdue || isCritical ? "bg-red-50 border-red-100"
-    : isWarning ? "bg-yellow-50 border-yellow-100"
-    : isUpcoming ? "bg-orange-50 border-orange-100"
+  const rowBg = isOverdue || isCritical ? "bg-gray-50 border-gray-100"
+    : isWarning ? "bg-gray-50 border-gray-100"
+    : isUpcoming ? "bg-gray-50 border-gray-100"
     : "bg-gray-50 border-gray-100";
 
   const icon = isOverdue || isCritical
-    ? <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
+    ? <AlertTriangle className="w-4 h-4 text-gray-500 flex-shrink-0" />
     : isWarning || isUpcoming
-    ? <Clock className="w-4 h-4 text-yellow-500 flex-shrink-0" />
-    : <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />;
+    ? <Clock className="w-4 h-4 text-gray-500 flex-shrink-0" />
+    : <CheckCircle2 className="w-4 h-4 text-blue-500 flex-shrink-0" />;
 
   const daysLabel = isOverdue ? `Overdue ${Math.abs(days)} days`
     : days === 0 ? "Due today"
     : days === 1 ? "Tomorrow"
     : `${days} days`;
 
-  const daysColor = isOverdue || isCritical ? "text-red-600"
-    : isWarning ? "text-yellow-600"
-    : isUpcoming ? "text-orange-500"
+  const daysColor = isOverdue || isCritical ? "text-gray-600"
+    : isWarning ? "text-gray-600"
+    : isUpcoming ? "text-gray-500"
     : "text-gray-500";
 
   return (
@@ -159,7 +159,7 @@ export default function RemindersContent() {
               <div className="p-4">
                 {displayed.length === 0 ? (
                   <div className="text-center py-10">
-                    <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-green-400" />
+                    <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-blue-400" />
                     <p className="text-sm font-medium text-gray-700">{tab === "active" ? "Nothing due in the next 30 days!" : "Nothing here"}</p>
                   </div>
                 ) : (
@@ -184,7 +184,7 @@ export default function RemindersContent() {
                 {["30 days before", "15 days before", "7 days before", "3 days before", "1 day before"].map(d => (
                   <div key={d} className="flex items-center justify-between">
                     <span className="text-xs text-gray-600">{d}</span>
-                    <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    <CheckCircle2 className="w-4 h-4 text-blue-500" />
                   </div>
                 ))}
               </div>

@@ -1,4 +1,4 @@
-const displayYear = new Date().getFullYear();
+const displayYear = 2027;
 
 export type BlogPost = {
   slug: string;

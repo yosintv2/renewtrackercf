@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+
+const UPDATED = "December 28, 2026";
+---
+
+<BaseLayout
+  title="Editorial Policy & Price Verification Methodology — RenewTracker"
+  description="How RenewTracker researches, verifies, and updates subscription prices, cancellation steps, and renewal guides. Read our editorial standards and correction policy."
+  breadcrumbs={[{ label: "Editorial Policy" }]}
+>
+  <Navbar currentPath={Astro.url.pathname} />
+  <main class="rt-page">
+    <article class="rt-prose">
+      <header style="margin-bottom: 26px">
+        <p class="rt-kicker">Trust &amp; transparency</p>
+        <h1>Editorial Policy</h1>
+        <p style="font-size: 0.86rem; color: var(--rt-faint)">Last updated: {UPDATED}</p>
+      </header>
+
+      <p>
+        RenewTracker publishes subscription price guides, cancellation instructions, calculators, and comparisons for
+        more than 600 services. This page explains how we research and update that information, and how you can report
+        an error.
+      </p>
+
+      <h2>How we research prices</h2>
+      <p>
+        We check each service against its official pricing page, plan selector, or help centre. Where an official page
+        is unavailable or regional pricing differs, we use the provider's app store listing or published plan
+        documentation and clearly label the price as an estimate or historic price.
+      </p>
+      <ul>
+        <li>Prices are recorded with a billing cycle (monthly, annual, weekly, or per instalment).</li>
+        <li>We record the currency and region used for the check, and note when local taxes or app-store fees can change the total.</li>
+        <li>Promotional and intro prices are separated from the standard renewal price wherever possible.</li>
+        <li>Historic prices are labelled as historic, including discontinued services.</li>
+      </ul>
+
+      <h2>How we write cancellation guides</h2>
+      <p>
+        Cancellation steps are written from the provider's current account settings and help documentation. Where a
+        subscription may have been purchased through the Apple App Store or Google Play, we include the app-store
+        cancellation path because web cancellation does not apply to those billings.
+      </p>
+
+      <h2>Updates and corrections</h2>
+      <p>
+        Subscription pricing changes often. Each track page shows the month it was last reviewed, and we prioritise
+        updates for pages with the highest traffic. If you find an outdated price, incorrect cancellation step, or
+        missing plan, email <a href="mailto:hello@renewtracker.net">hello@renewtracker.net</a> with the page URL and
+        the official source. We review reported errors and update the page when verified.
+      </p>
+
+      <h2>Independence</h2>
+      <p>
+        RenewTracker is free to use. We do not accept payment from subscription providers in exchange for favourable
+        coverage or rankings. Some links point to official provider websites for verification; we do not let
+        partnerships change the price or cancellation information we publish.
+      </p>
+
+      <h2>Automated and scaled content</h2>
+      <p>
+        Some directory pages use structured templates to present consistent fields such as plans, billing cycle, and
+        cancellation paths. Every page is reviewed against provider information, and high-traffic guides receive
+        individual research and additional detail. Pages that cannot be verified are marked as discontinued, historic,
+        or removed.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy or a specific guide? Visit our <a href="/contact">contact page</a> or email
+        <a href="mailto:hello@renewtracker.net">hello@renewtracker.net</a>.
+      </p>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>

@@ -46,7 +46,7 @@ function isActiveInDays(iso: string | null, days: number): boolean {
 }
 
 function avatarColor(email: string): string {
-  const colors = ["bg-blue-500","bg-purple-500","bg-green-500","bg-pink-500","bg-orange-500","bg-teal-500"];
+  const colors = ["bg-blue-500","bg-blue-500","bg-blue-500","bg-blue-500","bg-gray-500","bg-blue-500"];
   let hash = 0;
   for (const c of email) hash = (hash * 31 + c.charCodeAt(0)) % colors.length;
   return colors[Math.abs(hash) % colors.length];
@@ -83,14 +83,14 @@ function getChartData(users: AdminUser[], period: ChartPeriod) {
 
 function ProviderBadge({ provider }: { provider: string }) {
   const p = provider.toLowerCase();
-  if (p === "google") return <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-red-50 text-red-600 px-2 py-0.5 rounded-full border border-red-100"><Globe className="w-3 h-3" />Google</span>;
+  if (p === "google") return <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-gray-50 text-gray-600 px-2 py-0.5 rounded-full border border-gray-100"><Globe className="w-3 h-3" />Google</span>;
   if (p === "github") return <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full border border-gray-200"><Code2 className="w-3 h-3" />GitHub</span>;
   return <span className="inline-flex items-center gap-1 text-[11px] font-medium bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100"><Mail className="w-3 h-3" />Email</span>;
 }
 
 function StatusBadge({ lastSignIn }: { lastSignIn: string | null }) {
-  if (isActiveInDays(lastSignIn, 7)) return <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-200"><span className="w-1.5 h-1.5 bg-green-500 rounded-full"/>Active</span>;
-  if (isActiveInDays(lastSignIn, 30)) return <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-yellow-50 text-yellow-700 px-2 py-0.5 rounded-full border border-yellow-200"><span className="w-1.5 h-1.5 bg-yellow-500 rounded-full"/>Recent</span>;
+  if (isActiveInDays(lastSignIn, 7)) return <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200"><span className="w-1.5 h-1.5 bg-blue-500 rounded-full"/>Active</span>;
+  if (isActiveInDays(lastSignIn, 30)) return <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-gray-50 text-gray-700 px-2 py-0.5 rounded-full border border-gray-200"><span className="w-1.5 h-1.5 bg-gray-500 rounded-full"/>Recent</span>;
   return <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full border border-gray-200"><span className="w-1.5 h-1.5 bg-gray-400 rounded-full"/>Inactive</span>;
 }
 
@@ -238,8 +238,8 @@ export default function AdminApp() {
 
   if (error) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="bg-white rounded-2xl border border-red-200 p-8 text-center max-w-sm">
-        <Shield className="w-10 h-10 text-red-400 mx-auto mb-3" />
+      <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center max-w-sm">
+        <Shield className="w-10 h-10 text-gray-400 mx-auto mb-3" />
         <h2 className="font-bold text-gray-900 mb-2">Failed to load users</h2>
         <p className="text-sm text-gray-500">{error}</p>
       </div>
@@ -256,7 +256,7 @@ export default function AdminApp() {
               <path d="M16 5.5L25 8.5V16C25 22 21 26 16 27.5C11 26 7 22 7 16V8.5L16 5.5Z" fill="white"/>
             </svg>
             <span className="font-bold text-gray-900">Renew<span className="text-blue-600">Tracker</span></span>
-            <span className="text-[10px] font-bold bg-red-100 text-red-600 px-2 py-0.5 rounded-full ml-1">ADMIN</span>
+            <span className="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-1">ADMIN</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:block text-xs text-gray-500">{currentEmail}</span>
@@ -274,9 +274,9 @@ export default function AdminApp() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[
             { label: "Total Users", value: users.length, icon: Users, color: "bg-blue-50 text-blue-600", border: "border-blue-100" },
-            { label: "Active (7 days)", value: active7d, icon: Activity, color: "bg-green-50 text-green-600", border: "border-green-100" },
-            { label: "New (30 days)", value: newThisMonth, icon: UserCheck, color: "bg-purple-50 text-purple-600", border: "border-purple-100" },
-            { label: "Total Subscriptions", value: totalSubs, icon: CreditCard, color: "bg-orange-50 text-orange-600", border: "border-orange-100" },
+            { label: "Active (7 days)", value: active7d, icon: Activity, color: "bg-blue-50 text-blue-600", border: "border-blue-100" },
+            { label: "New (30 days)", value: newThisMonth, icon: UserCheck, color: "bg-blue-50 text-blue-600", border: "border-blue-100" },
+            { label: "Total Subscriptions", value: totalSubs, icon: CreditCard, color: "bg-gray-50 text-gray-600", border: "border-gray-100" },
           ].map(({ label, value, icon: Icon, color, border }) => (
             <div key={label} className={`bg-white rounded-2xl border ${border} shadow-sm p-5`}>
               <div className={`w-9 h-9 rounded-xl ${color} flex items-center justify-center mb-3`}><Icon className="w-4.5 h-4.5" /></div>
@@ -309,7 +309,7 @@ export default function AdminApp() {
                 ><Layers className="w-3.5 h-3.5" />Group by date</button>
                 {(activeFilters > 0 || search) && (
                   <button onClick={() => { setSearch(""); setStatusFilter("all"); setProviderFilter("all"); setSubsFilter("all"); setJoinedFilter("all"); }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-700 px-2.5 py-1.5 rounded-lg hover:bg-red-50 border border-red-200 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-700 px-2.5 py-1.5 rounded-lg hover:bg-gray-50 border border-gray-200 transition-colors"
                   ><X className="w-3 h-3" /> Clear {activeFilters > 0 ? `(${activeFilters})` : ""}</button>
                 )}
               </div>

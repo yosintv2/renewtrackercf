@@ -28,11 +28,11 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const CATEGORY_META: Record<string, { icon: React.ElementType; color: string; bg: string; bar: string }> = {
-  entertainment: { icon: Tv, color: "text-purple-600", bg: "bg-purple-100", bar: "#9333ea" },
-  living: { icon: Home, color: "text-green-600", bg: "bg-green-100", bar: "#16a34a" },
+  entertainment: { icon: Tv, color: "text-blue-600", bg: "bg-blue-100", bar: "#2563eb" },
+  living: { icon: Home, color: "text-blue-600", bg: "bg-blue-100", bar: "#1d4ed8" },
   tech: { icon: Cpu, color: "text-blue-600", bg: "bg-blue-100", bar: "#2563eb" },
-  lifestyle: { icon: Dumbbell, color: "text-orange-600", bg: "bg-orange-100", bar: "#ea580c" },
-  financial: { icon: CreditCard, color: "text-red-600", bg: "bg-red-100", bar: "#dc2626" },
+  lifestyle: { icon: Dumbbell, color: "text-gray-600", bg: "bg-gray-100", bar: "#0d1420" },
+  financial: { icon: CreditCard, color: "text-gray-600", bg: "bg-gray-100", bar: "#64748b" },
   other: { icon: MoreHorizontal, color: "text-gray-500", bg: "bg-gray-100", bar: "#6b7280" },
 };
 
@@ -279,7 +279,7 @@ export default function PaymentHistoryContent() {
                   <DollarSign className="w-4 h-4 text-blue-600" />
                 </div>
                 {periodFilter !== "all" && monthDiff !== 0 && (
-                  <span className={cn("text-xs font-semibold flex items-center gap-0.5", monthDiff > 0 ? "text-red-500" : "text-green-500")}>
+                  <span className={cn("text-xs font-semibold flex items-center gap-0.5", monthDiff > 0 ? "text-gray-500" : "text-blue-500")}>
                     {monthDiff > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                     {Math.abs(monthDiff).toFixed(0)}%
                   </span>
@@ -290,10 +290,10 @@ export default function PaymentHistoryContent() {
             </div>
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between mb-2">
-                <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
-                  <Wallet className="w-4 h-4 text-green-600" />
+                <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                  <Wallet className="w-4 h-4 text-blue-600" />
                 </div>
-                <span className={cn("text-xs font-semibold flex items-center gap-0.5", monthDiff > 0 ? "text-red-500" : monthDiff < 0 ? "text-green-500" : "text-gray-400")}>
+                <span className={cn("text-xs font-semibold flex items-center gap-0.5", monthDiff > 0 ? "text-gray-500" : monthDiff < 0 ? "text-blue-500" : "text-gray-400")}>
                   {monthDiff > 0 ? <TrendingUp className="w-3 h-3" /> : monthDiff < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
                   {monthDiff === 0 ? "vs last" : `${Math.abs(monthDiff).toFixed(0)}%`}
                 </span>
@@ -303,8 +303,8 @@ export default function PaymentHistoryContent() {
             </div>
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
-                  <BarChart3 className="w-4 h-4 text-purple-600" />
+                <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                  <BarChart3 className="w-4 h-4 text-blue-600" />
                 </div>
               </div>
               <p className="text-xs text-gray-400 font-medium">Payments recorded</p>
@@ -312,8 +312,8 @@ export default function PaymentHistoryContent() {
             </div>
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
-                  <Target className="w-4 h-4 text-amber-600" />
+                <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center">
+                  <Target className="w-4 h-4 text-gray-600" />
                 </div>
               </div>
               <p className="text-xs text-gray-400 font-medium">Average payment</p>
@@ -322,7 +322,7 @@ export default function PaymentHistoryContent() {
           </div>
 
           {biggestPayment && periodFilter === "month" && (
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-4 flex items-center gap-3">
+            <div className="bg-gradient-to-r from-blue-50 to-blue-50 rounded-2xl border border-blue-100 p-4 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
                 <Sparkles className="w-5 h-5 text-blue-600" />
               </div>
@@ -574,7 +574,7 @@ export default function PaymentHistoryContent() {
                           </div>
                           <div className="text-right flex-shrink-0">
                             <p className="font-bold text-gray-900 text-sm">{fmt(p.amount_paid)}</p>
-                            <span className="text-[11px] text-green-600 flex items-center gap-1 justify-end mt-0.5">
+                            <span className="text-[11px] text-blue-600 flex items-center gap-1 justify-end mt-0.5">
                               <CheckCircle2 className="w-3 h-3" />Paid
                             </span>
                           </div>

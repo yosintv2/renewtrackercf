@@ -15,11 +15,11 @@ const CATEGORIES: {
   value: CategoryKey; label: string; desc: string; icon: React.ElementType;
   iconBg: string; iconColor: string; borderAccent: string; badgeCls: string; presets: string[];
 }[] = [
-  { value: "entertainment", label: "Entertainment", desc: "Netflix, Spotify, Disney+", icon: Tv, iconBg: "bg-purple-100", iconColor: "text-purple-600", borderAccent: "border-l-purple-400", badgeCls: "bg-purple-100 text-purple-700", presets: ["Netflix","Amazon Prime","Disney+","YouTube Premium","Apple TV+","Crunchyroll","Hulu","HBO Max","Plex","MUBI","Spotify","Apple Music","YouTube Music","Tidal","Deezer"] },
-  { value: "living", label: "Living Essentials", desc: "Rent, Electricity, Water", icon: Home, iconBg: "bg-green-100", iconColor: "text-green-600", borderAccent: "border-l-green-400", badgeCls: "bg-green-100 text-green-700", presets: ["Rent","Electricity","Water Bill","Gas","Internet / WiFi","Phone Bill","Home Insurance","Parking","Trash / Waste","Cleaning Service"] },
+  { value: "entertainment", label: "Entertainment", desc: "Netflix, Spotify, Disney+", icon: Tv, iconBg: "bg-blue-100", iconColor: "text-blue-600", borderAccent: "border-l-blue-600", badgeCls: "bg-blue-100 text-blue-700", presets: ["Netflix","Amazon Prime","Disney+","YouTube Premium","Apple TV+","Crunchyroll","Hulu","HBO Max","Plex","MUBI","Spotify","Apple Music","YouTube Music","Tidal","Deezer"] },
+  { value: "living", label: "Living Essentials", desc: "Rent, Electricity, Water", icon: Home, iconBg: "bg-blue-100", iconColor: "text-blue-600", borderAccent: "border-l-blue-500", badgeCls: "bg-blue-100 text-blue-700", presets: ["Rent","Electricity","Water Bill","Gas","Internet / WiFi","Phone Bill","Home Insurance","Parking","Trash / Waste","Cleaning Service"] },
   { value: "tech", label: "Tech & Tools", desc: "iCloud, ChatGPT, Notion", icon: Cpu, iconBg: "bg-blue-100", iconColor: "text-blue-600", borderAccent: "border-l-blue-400", badgeCls: "bg-blue-100 text-blue-700", presets: ["iCloud+","Google One","ChatGPT Plus","Notion","Adobe CC","Microsoft 365","Canva Pro","Figma","GitHub Pro","Dropbox","OneDrive","Linear","Vercel"] },
-  { value: "lifestyle", label: "Lifestyle", desc: "Gym, Gaming, Wellness", icon: Dumbbell, iconBg: "bg-orange-100", iconColor: "text-orange-600", borderAccent: "border-l-orange-400", badgeCls: "bg-orange-100 text-orange-700", presets: ["Gym Membership","Yoga / Fitness App","Fashion Box","Meal Kit","Book Club","Magazine","Xbox Game Pass","PlayStation Plus","Nintendo Online","Duolingo Plus","Meditation App"] },
-  { value: "financial", label: "Financial", desc: "Credit Cards, BNPL, Loans", icon: CreditCard, iconBg: "bg-red-100", iconColor: "text-red-600", borderAccent: "border-l-red-400", badgeCls: "bg-red-100 text-red-700", presets: ["Credit Card Bill","BNPL / Pay Later","Loan EMI","Insurance Premium","Phone / Device EMI","Car Loan EMI","Mortgage","Student Loan"] },
+  { value: "lifestyle", label: "Lifestyle", desc: "Gym, Gaming, Wellness", icon: Dumbbell, iconBg: "bg-gray-100", iconColor: "text-gray-600", borderAccent: "border-l-gray-700", badgeCls: "bg-gray-100 text-gray-700", presets: ["Gym Membership","Yoga / Fitness App","Fashion Box","Meal Kit","Book Club","Magazine","Xbox Game Pass","PlayStation Plus","Nintendo Online","Duolingo Plus","Meditation App"] },
+  { value: "financial", label: "Financial", desc: "Credit Cards, BNPL, Loans", icon: CreditCard, iconBg: "bg-gray-100", iconColor: "text-gray-600", borderAccent: "border-l-gray-900", badgeCls: "bg-gray-100 text-gray-700", presets: ["Credit Card Bill","BNPL / Pay Later","Loan EMI","Insurance Premium","Phone / Device EMI","Car Loan EMI","Mortgage","Student Loan"] },
   { value: "other", label: "Other", desc: "Anything else", icon: MoreHorizontal, iconBg: "bg-gray-100", iconColor: "text-gray-500", borderAccent: "border-l-gray-300", badgeCls: "bg-gray-100 text-gray-600", presets: [] },
 ];
 
@@ -70,13 +70,13 @@ function monthlyEquiv(price: number, cycle: string) {
 
 function DaysTag({ days }: { days: number }) {
   const base = "inline-block text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap";
-  if (days < 0) return <span className={cn(base, "bg-red-100 text-red-700")}>Overdue {Math.abs(days)} days</span>;
-  if (days === 0) return <span className={cn(base, "bg-red-100 text-red-700")}>Due today</span>;
-  if (days === 1) return <span className={cn(base, "bg-red-100 text-red-700")}>1 day left</span>;
-  if (days <= 3) return <span className={cn(base, "bg-red-100 text-red-700")}>{days} days left</span>;
-  if (days <= 7) return <span className={cn(base, "bg-orange-100 text-orange-700")}>{days} days left</span>;
-  if (days <= 30) return <span className={cn(base, "bg-yellow-100 text-yellow-700")}>{days} days left</span>;
-  return <span className={cn(base, "bg-green-100 text-green-700")}>{days} days left</span>;
+  if (days < 0) return <span className={cn(base, "bg-gray-100 text-gray-700")}>Overdue {Math.abs(days)} days</span>;
+  if (days === 0) return <span className={cn(base, "bg-gray-100 text-gray-700")}>Due today</span>;
+  if (days === 1) return <span className={cn(base, "bg-gray-100 text-gray-700")}>1 day left</span>;
+  if (days <= 3) return <span className={cn(base, "bg-gray-100 text-gray-700")}>{days} days left</span>;
+  if (days <= 7) return <span className={cn(base, "bg-gray-100 text-gray-700")}>{days} days left</span>;
+  if (days <= 30) return <span className={cn(base, "bg-gray-100 text-gray-700")}>{days} days left</span>;
+  return <span className={cn(base, "bg-blue-100 text-blue-700")}>{days} days left</span>;
 }
 
 function AddDialog({ open, onOpenChange, editItem, onSaved, mode }: {
@@ -169,7 +169,7 @@ function AddDialog({ open, onOpenChange, editItem, onSaved, mode }: {
                 return (
                   <button key={cat.value} onClick={() => selectCategory(cat.value)}
                     className="group relative w-full flex items-center gap-4 p-4 rounded-2xl border-2 border-transparent bg-white text-left transition-all duration-150 active:scale-[0.99] hover:border-gray-200 hover:shadow-lg hover:shadow-gray-100/60"
-                    style={{ borderLeftColor: cat.borderAccent.includes("purple") ? "#a855f7" : cat.borderAccent.includes("green") ? "#22c55e" : cat.borderAccent.includes("blue") ? "#3b82f6" : cat.borderAccent.includes("orange") ? "#f97316" : cat.borderAccent.includes("red") ? "#ef4444" : "#d1d5db", borderLeftWidth: "4px" }}
+                    style={{ borderLeftColor: cat.borderAccent.includes("blue") ? "#2563eb" : "#0d1420", borderLeftWidth: "4px" }}
                   >
                     <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-150 group-hover:scale-110 shadow-sm", cat.iconBg)}>
                       <Icon className={cn("w-5.5 h-5.5", cat.iconColor)} />
@@ -227,7 +227,7 @@ function AddDialog({ open, onOpenChange, editItem, onSaved, mode }: {
           {step === 3 && (
             <form onSubmit={handleSave} className="space-y-4 pt-2">
               {error && (
-                <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm">
+                <div className="flex items-center gap-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />{error}
                 </div>
               )}
@@ -303,7 +303,7 @@ function DeleteDialog({ name, onConfirm, onCancel }: { name: string; onConfirm: 
         <p className="text-sm text-gray-500 mb-6">This will permanently delete this entry. Cannot be undone.</p>
         <div className="flex gap-3">
           <button onClick={onCancel} className="flex-1 min-h-[48px] border border-gray-200 rounded-xl text-gray-700 font-medium hover:bg-gray-50 active:bg-gray-100 transition-colors">Cancel</button>
-          <button onClick={onConfirm} className="flex-1 min-h-[48px] bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-xl transition-colors">Remove</button>
+          <button onClick={onConfirm} className="flex-1 min-h-[48px] bg-gray-600 hover:bg-gray-700 active:bg-gray-800 text-white rounded-xl transition-colors">Remove</button>
         </div>
       </div>
     </div>
@@ -382,12 +382,12 @@ function SubCard({ s, fmt, onEdit, onDelete, onPaid }: {
           <span className={cn("text-[11px] font-semibold px-2 py-0.5 rounded-full", cat.badgeCls)}>{cat.label}</span>
           {s.billing_cycle === "yearly" && <span className="text-[11px] text-gray-400">≈ {fmt(Math.round(s.price / 12))}/mo</span>}
           {s.billing_cycle === "once" && <span className="text-[11px] text-gray-400">One-time</span>}
-          {showPaidTag && <span className="text-[11px] text-green-600 bg-green-50 border border-green-200 font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Paid {formatDate(showPaidTag)}</span>}
+          {showPaidTag && <span className="text-[11px] text-blue-600 bg-blue-50 border border-blue-200 font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Paid {formatDate(showPaidTag)}</span>}
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <p className="text-xs text-gray-500">Due {formatDate(s.next_billing_date)}</p>
-            {paidState && <span className="text-xs text-green-600 font-semibold animate-pulse">Updated!</span>}
+            {paidState && <span className="text-xs text-blue-600 font-semibold animate-pulse">Updated!</span>}
           </div>
           <DaysTag days={days} />
         </div>
@@ -397,7 +397,7 @@ function SubCard({ s, fmt, onEdit, onDelete, onPaid }: {
         <button onClick={handlePaid}
           disabled={paying || !!paidState}
           className={cn("flex-1 flex items-center justify-center gap-1.5 py-3.5 text-xs font-bold transition-colors rounded-bl-2xl disabled:opacity-70",
-            paidState ? "bg-green-600 text-white" : "text-green-600 hover:text-white hover:bg-green-600 active:bg-green-700"
+            paidState ? "bg-blue-600 text-white" : "text-blue-600 hover:text-white hover:bg-blue-600 active:bg-blue-700"
           )}
         >
           {btnIcon}{btnLabel}
@@ -405,7 +405,7 @@ function SubCard({ s, fmt, onEdit, onDelete, onPaid }: {
         <button onClick={onEdit} className="flex-1 flex items-center justify-center gap-1.5 py-3.5 text-xs font-semibold text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors active:bg-blue-100">
           <Edit2 className="w-3.5 h-3.5" />Edit
         </button>
-        <button onClick={onDelete} className="flex-1 flex items-center justify-center gap-1.5 py-3.5 text-xs font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors rounded-br-2xl active:bg-red-100">
+        <button onClick={onDelete} className="flex-1 flex items-center justify-center gap-1.5 py-3.5 text-xs font-semibold text-gray-500 hover:text-gray-600 hover:bg-gray-50 transition-colors rounded-br-2xl active:bg-gray-100">
           <Trash2 className="w-3.5 h-3.5" />Remove
         </button>
       </div>
@@ -509,7 +509,7 @@ export default function ItemsPage({ mode }: { mode: SectionKey }) {
           <div className="flex items-center justify-between px-1">
             <p className="text-sm text-gray-500">
               <span className="font-semibold text-gray-900">{fmt(Math.round(totalMonthly))}/mo</span>
-              {dueSoon > 0 && <span className="ml-2 text-orange-600 font-semibold">· {dueSoon} due soon</span>}
+              {dueSoon > 0 && <span className="ml-2 text-gray-600 font-semibold">· {dueSoon} due soon</span>}
             </p>
           </div>
 

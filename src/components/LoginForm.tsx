@@ -48,7 +48,7 @@ export default function LoginForm() {
   return (
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
       {(error || urlError) && (
-        <div class="flex items-start gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 mb-4 text-sm">
+        <div class="flex items-start gap-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 mb-4 text-sm">
           <AlertCircle class="w-4 h-4 flex-shrink-0 mt-0.5" />
           <span>{error || urlError}</span>
         </div>

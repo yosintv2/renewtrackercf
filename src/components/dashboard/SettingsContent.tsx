@@ -7,7 +7,7 @@ import {
   Loader2, AlertCircle, KeyRound, Bell, Check,
 } from "lucide-react";
 
-const colors = ["bg-blue-500", "bg-purple-500", "bg-green-500", "bg-rose-500", "bg-orange-500"];
+const colors = ["bg-blue-500", "bg-blue-500", "bg-blue-500", "bg-gray-500", "bg-gray-500"];
 
 function getInitials(name: string): string {
   const parts = name.split(" ").filter(Boolean);
@@ -130,8 +130,8 @@ export default function SettingsContent() {
       <div className="space-y-5">
         <h1 className="text-xl font-bold text-gray-900">Settings</h1>
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-green-100 flex items-center justify-center mx-auto mb-4">
-            <CheckCircle2 className="w-7 h-7 text-green-600" />
+          <div className="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-7 h-7 text-blue-600" />
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">Account deleted</h2>
           <p className="text-gray-500 text-sm">Redirecting to homepage&hellip;</p>
@@ -203,8 +203,8 @@ export default function SettingsContent() {
       {/* Currency */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50">
-          <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center">
-            <Globe className="w-3.5 h-3.5 text-green-600" />
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center">
+            <Globe className="w-3.5 h-3.5 text-blue-600" />
           </div>
           <span className="font-semibold text-gray-900 text-sm">Currency</span>
         </div>
@@ -234,8 +234,8 @@ export default function SettingsContent() {
       {/* Reminder schedule */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50">
-          <div className="w-7 h-7 rounded-lg bg-yellow-50 flex items-center justify-center">
-            <Bell className="w-3.5 h-3.5 text-yellow-600" />
+          <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center">
+            <Bell className="w-3.5 h-3.5 text-gray-600" />
           </div>
           <span className="font-semibold text-gray-900 text-sm">Reminder schedule</span>
         </div>
@@ -245,10 +245,10 @@ export default function SettingsContent() {
           </p>
           <div className="space-y-2.5">
             {["30 days before", "15 days before", "7 days before", "3 days before", "1 day before"].map((d) => (
-              <div key={d} className="flex items-center gap-3 px-3 py-2.5 bg-green-50 border border-green-100 rounded-xl">
-                <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
+              <div key={d} className="flex items-center gap-3 px-3 py-2.5 bg-blue-50 border border-blue-100 rounded-xl">
+                <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
                 <span className="text-sm text-gray-700 font-medium">{d}</span>
-                <span className="ml-auto text-[11px] font-semibold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">Active</span>
+                <span className="ml-auto text-[11px] font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">Active</span>
               </div>
             ))}
           </div>
@@ -262,21 +262,21 @@ export default function SettingsContent() {
       {/* Change password */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50">
-          <div className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
-            <Shield className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center">
+            <Shield className="w-3.5 h-3.5 text-blue-600" />
           </div>
           <span className="font-semibold text-gray-900 text-sm">Change password</span>
         </div>
         <div className="p-5">
           {pwSaved ? (
-            <div className="flex items-center gap-2 text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-sm">
+            <div className="flex items-center gap-2 text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               Password updated successfully.
             </div>
           ) : (
             <form onSubmit={handlePasswordChange} className="space-y-4">
               {pwError && (
-                <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm">
+                <div className="flex items-center gap-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   {pwError}
                 </div>
@@ -303,12 +303,12 @@ export default function SettingsContent() {
       </div>
 
       {/* Danger zone */}
-      <div className="bg-white rounded-2xl border border-red-200 overflow-hidden">
-        <div className="flex items-center gap-2 px-5 py-4 border-b border-red-100">
-          <div className="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center">
-            <Trash2 className="w-3.5 h-3.5 text-red-500" />
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
+          <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center">
+            <Trash2 className="w-3.5 h-3.5 text-gray-500" />
           </div>
-          <span className="font-semibold text-red-600 text-sm">Danger zone</span>
+          <span className="font-semibold text-gray-600 text-sm">Danger zone</span>
         </div>
         <div className="p-5">
           {!showDeleteConfirm ? (
@@ -317,23 +317,23 @@ export default function SettingsContent() {
                 Permanently delete your account and all subscription data. This cannot be undone.
               </p>
               <button onClick={() => setShowDeleteConfirm(true)}
-                className="inline-flex items-center gap-2 border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 font-semibold text-sm px-6 py-2.5 rounded-xl transition-colors">
+                className="inline-flex items-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 font-semibold text-sm px-6 py-2.5 rounded-xl transition-colors">
                 <Trash2 className="w-4 h-4" />Delete account
               </button>
             </>
           ) : (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-3">
-              <p className="text-sm font-semibold text-red-800">Are you absolutely sure?</p>
-              <p className="text-xs text-red-600 leading-relaxed">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+              <p className="text-sm font-semibold text-gray-800">Are you absolutely sure?</p>
+              <p className="text-xs text-gray-600 leading-relaxed">
                 This will permanently delete your account, all subscriptions, and all data
                 associated with <strong>{email}</strong>. There is no way to recover this.
               </p>
               {deleteError && (
-                <p className="text-xs text-red-700 bg-red-100 px-3 py-2 rounded-lg">{deleteError}</p>
+                <p className="text-xs text-gray-700 bg-gray-100 px-3 py-2 rounded-lg">{deleteError}</p>
               )}
               <div className="flex gap-2 pt-1">
                 <button onClick={handleDeleteAccount} disabled={deleteLoading}
-                  className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm px-4 py-2 rounded-xl transition-colors disabled:opacity-90">
+                  className="inline-flex items-center gap-2 bg-gray-600 hover:bg-gray-700 text-white font-semibold text-sm px-4 py-2 rounded-xl transition-colors disabled:opacity-90">
                   {deleteLoading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Deleting&hellip;</> : "Yes, delete everything"}
                 </button>
                 <button onClick={() => { setShowDeleteConfirm(false); setDeleteError(""); }} disabled={deleteLoading}

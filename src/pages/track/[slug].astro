@@ -4,10 +4,26 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import FaqSection from "../../components/FaqSection.astro";
-import { subscriptions, type SubscriptionEntry } from "../../data/subscriptions";
+import EditorialNote from "../../components/EditorialNote.astro";
+import { subscriptions } from "../../data/subscriptions";
+import { trackOverrides } from "../../data/track-overrides";
+import {
+  categoryGuide,
+  trackIntro,
+  trackPricingNote,
+  trackValue,
+  trackSavingAdvice,
+  trackAfterCancel,
+  trackTrackingSteps,
+  trackExtraFaqs,
+  trackFreeTrial,
+  trackBillingOptions,
+} from "../../lib/track-content";
 
 const site = "https://www.renewtracker.net";
-const year = new Date().getFullYear();
+const year = 2027;
+const published = "2025-06-01";
+const modified = "2026-12-28";
 
 export function getStaticPaths() {
   return subscriptions.map((s) => ({ params: { slug: s.slug } }));
@@ -19,122 +35,328 @@ if (!entry) return Astro.redirect("/404");
 
 const related = subscriptions
   .filter((s) => s.category === entry.category && s.slug !== slug)
-  .slice(0, 4);
+  .slice(0, 8);
 
-function renderList(items: string[], numbered: boolean = false) {
-  if (numbered) {
-    return `<ol class="space-y-3 mb-6">${items.map((item, i) =>
-      `<li class="flex items-start gap-3 text-gray-600"><span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">${i + 1}</span><span>${item}</span></li>`
-    ).join("")}</ol>`;
-  }
-  return `<ul class="space-y-2 mb-6">${items.map((item) =>
-    `<li class="flex items-start gap-3 text-gray-600"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0"></span><span>${item}</span></li>`
-  ).join("")}</ul>`;
+const override = trackOverrides[entry.slug];
+
+const alternative = entry.discontinued?.alternativeSlug
+  ? subscriptions.find((s) => s.slug === entry.discontinued?.alternativeSlug)
+  : undefined;
+
+function priceHeadline(pricing: string) {
+  const match = pricing.match(/\$\d[\d.,]*(?:\s*\/\s*[a-z]+(?:\s*\/\s*[a-z]+)?)?/i);
+  if (!match) return "";
+  return match[0]
+    .replace(/\s*\/\s*month/i, "/mo")
+    .replace(/\s*\/\s*year/i, "/yr")
+    .replace(/\s*\/\s*mo\b/i, "/mo");
 }
 
+const headPrice = priceHeadline(entry.pricing);
+
+const pageTitle =
+  override?.metaTitle ??
+  (entry.discontinued
+    ? `${entry.name} Price ${year}: Discontinued${alternative ? ` — Use ${alternative.name}` : ""}`
+    : headPrice
+      ? `${entry.name} Price ${year}: ${headPrice} — Cost & How to Cancel`
+      : `${entry.name} Price ${year}: Cost, Plans & How to Cancel`);
+
+const pageDescription =
+  override?.metaDescription ??
+  (entry.discontinued
+    ? `${entry.name} is discontinued${alternative ? ` — switch to ${alternative.name} (${alternative.pricing})` : ""}. See what ${entry.name} used to cost, how billing worked, and what to do next.`
+    : `${entry.name} costs ${entry.pricing}. See ${year} subscription price, plans, free trial, monthly and 1-month options, Standard plan details, renewal tips, and how to cancel ${entry.name} before your next charge.`);
+
+const guide = categoryGuide(entry.category);
+const intro = trackIntro(entry);
+const pricingNote = trackPricingNote(entry);
+const value = trackValue(entry);
+const savingAdvice = trackSavingAdvice(entry);
+const afterCancel = trackAfterCancel(entry);
+const trackingSteps = trackTrackingSteps(entry);
+const rawFaqs = [...(override?.faq || []), ...(entry.faq || []), ...trackExtraFaqs(entry)];
+const seenFaq = new Set<string>();
+const faqItems = rawFaqs.filter((f) => {
+  const key = f.q.trim().toLowerCase();
+  if (seenFaq.has(key)) return false;
+  seenFaq.add(key);
+  return true;
+});
+const renewalTips = override?.renewalTips ?? entry.renewalTips;
+const cancellationTips = override?.cancellationTips ?? entry.cancellationTips;
+const officialUrl = override?.sourceUrl ?? entry.url;
+const cycleLower = entry.billingCycle.toLowerCase();
+const billingHeading =
+  cycleLower.includes("monthly") && (cycleLower.includes("annual") || cycleLower.includes("yearly"))
+    ? `${entry.name} subscription monthly and annual cost`
+    : cycleLower.includes("monthly")
+      ? `${entry.name} subscription monthly cost`
+      : cycleLower.includes("annual") || cycleLower.includes("yearly")
+        ? `${entry.name} subscription annual cost`
+        : `${entry.name} subscription billing cycle and cost`;
+
+const howToCancelSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: `How to cancel ${entry.name}`,
+  description: `Step-by-step instructions to cancel ${entry.name} and stop future renewals.`,
+  step: cancellationTips.map((tip, i) => ({
+    "@type": "HowToStep",
+    position: i + 1,
+    text: tip,
+  })),
+  mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/track/${entry.slug}` },
+};
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: pageTitle,
+  description: pageDescription,
+  about: { "@type": "Thing", name: entry.name },
+  articleSection: "Subscription Pricing Guide",
+  inLanguage: "en",
+  datePublished: published,
+  dateModified: modified,
+  author: { "@type": "Organization", name: "RenewTracker Editorial Team", url: `${site}/about` },
+  publisher: {
+    "@type": "Organization",
+    name: "RenewTracker",
+    url: site,
+    logo: { "@type": "ImageObject", url: `${site}/apple-icon.png` },
+  },
+  isPartOf: { "@type": "WebSite", "@id": `${site}/#website`, name: "RenewTracker", url: site },
+  mainEntityOfPage: { "@type": "WebPage", "@id": `${site}/track/${entry.slug}` },
+  url: `${site}/track/${entry.slug}`,
+};
 ---
 
 <BaseLayout
-  title={`${entry.name} Subscription ${year}: Cost, Renewal Tips & How to Cancel`}
-  description={entry.description}
+  title={pageTitle}
+  description={pageDescription}
   canonical={`${site}/track/${entry.slug}`}
+  type="article"
+  publishedTime={published}
+  modifiedTime={modified}
   breadcrumbs={[{ label: "Track", href: "/track" }, { label: entry.name }]}
 >
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: entry.name + " Subscription",
-    description: entry.description,
-    category: entry.category,
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "USD",
-      lowPrice: (entry.pricing.match(/\$[\d.]+/)?.[0]?.replace("$", "")) || "0",
-      highPrice: (entry.pricing.match(/\$[\d.]+/g)?.pop()?.replace("$", "")) || "0",
-      offerCount: "1",
-      availability: "https://schema.org/OnlineOnly",
-    },
-    url: site + "/track/" + entry.slug,
-    ...(entry.url ? { sameAs: entry.url } : {}),
-  })} />
-  <div class="min-h-screen bg-white">
-    <Navbar currentPath={Astro.url.pathname} />
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(howToCancelSchema)} />
+  <Navbar currentPath={Astro.url.pathname} />
 
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-      <div class="mb-6">
-        <Breadcrumbs items={[{ label: "Track", href: "/track" }, { label: entry.name }]} />
+  <div class="rt-crumbs">
+    <div class="rt-page rt-page--narrow">
+      <Breadcrumbs items={[{ label: "Track", href: "/track" }, { label: entry.name }]} />
+    </div>
+  </div>
+
+  <main class="rt-article">
+    {entry.discontinued && (
+      <div class="rt-notice">
+        <strong>{entry.name} is discontinued</strong>
+        <p>
+          {entry.discontinued.message}
+          {alternative && (
+            <>
+              {" "}Compare current pricing on the{" "}
+              <a href={`/track/${alternative.slug}`}>{alternative.name} pricing page</a>
+              {" "}({alternative.pricing}).
+            </>
+          )}
+        </p>
+      </div>
+    )}
+
+    <header class="rt-article-head">
+      <div class="rt-article-meta">
+        <span class="rt-pill rt-pill--blue">{guide.label}</span>
+        {entry.discontinued && <span class="rt-pill rt-pill--amber">Discontinued</span>}
+        <span class="rt-pill">{entry.billingCycle}</span>
       </div>
 
-      <header class="mb-10">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="text-xs font-semibold px-3 py-1 bg-blue-100 text-blue-700 rounded-full capitalize">{entry.category}</span>
-        </div>
+      <h1>{override?.h1 ?? (entry.discontinued ? `${entry.name} Price ${year} (Discontinued)` : `${entry.name} Price ${year}`)}</h1>
 
-        <h1 class="text-2xl sm:text-4xl font-bold text-gray-900 leading-tight mb-4">{entry.name}</h1>
+      <p class="rt-article-lead">{override?.lead ?? entry.description}</p>
 
-        <div class="flex flex-wrap gap-4 mb-5">
-          <div class="flex items-center gap-2 text-sm text-gray-600">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            <span class="font-semibold text-gray-900">{entry.billingCycle}</span>
+      <div class="rt-meta-row">
+        <span><strong>Price:</strong> {entry.pricing}</span>
+        <span class="rt-meta-dot" aria-hidden="true"></span>
+        <span><strong>Billing:</strong> {entry.billingCycle}</span>
+        {officialUrl && (
+          <>
+            <span class="rt-meta-dot" aria-hidden="true"></span>
+            <a href={officialUrl} target="_blank" rel="noopener" style="color: var(--rt-blue-ink); font-weight: 700">Official site ↗</a>
+          </>
+        )}
+      </div>
+    </header>
+
+    <EditorialNote updated={override?.verified ?? "December 2026"} />
+
+    <section class="rt-answer">
+      <h2>{entry.discontinued ? `How much did ${entry.name} cost?` : `How much does ${entry.name} cost?`}</h2>
+      <p>
+        {override?.quickAnswer ? override.quickAnswer : entry.discontinued ? (
+          <>
+            <strong>{entry.name}</strong> is no longer available to subscribe to. Its pricing was{" "}
+            <strong>{entry.pricing}</strong> before it shut down.
+          </>
+        ) : (
+          <>
+            <strong>{entry.name}</strong> costs <strong>{entry.pricing}</strong>, billed {entry.billingCycle.toLowerCase()}.
+          </>
+        )}{" "}
+        Prices may change with annual increases, regional pricing, or promotional discounts — check the official {entry.name} site before renewing.
+      </p>
+    </section>
+
+    <div class="rt-body">
+      {override?.plans && override.plans.length > 0 && (
+        <>
+          <h2>{entry.name} plans and pricing ({year})</h2>
+          <div class="rt-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Plan</th><th>Price</th><th>What you get</th></tr>
+              </thead>
+              <tbody>
+                {override.plans.map((plan) => (
+                  <tr>
+                    <td>{plan.plan}</td>
+                    <td>{plan.price}</td>
+                    <td>{plan.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <div class="flex items-center gap-2 text-sm text-gray-600">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-500"><line x1="12" x2="12" y1="1" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            <span class="font-semibold text-gray-900">{entry.pricing}</span>
-          </div>
-        </div>
-
-        <p class="text-base sm:text-lg text-gray-500 leading-relaxed border-l-4 border-blue-400 pl-5 py-1">{entry.description}</p>
-      </header>
-
-      <hr class="border-gray-100 mb-8" />
-
-      <div class="prose-sm max-w-none">
-        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mt-10 mb-4">Renewal Tips for {entry.name}</h2>
-        <div set:html={renderList(entry.renewalTips, true)} />
-
-        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mt-10 mb-4">How to Cancel {entry.name}</h2>
-        <div set:html={renderList(entry.cancellationTips, true)} />
-
-        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently Asked Questions</h2>
-        <FaqSection items={entry.faq || []} />
-      </div>
-
-      <div class="mt-14 bg-gray-50 border border-gray-200 rounded-2xl p-6 sm:p-7">
-        <h3 class="text-base font-bold text-gray-900 mb-3">Free tools for tracking {entry.name}</h3>
-        <div class="flex flex-wrap gap-2">
-          <a href="/tools/subscription-calculator" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Subscription Cost Calculator</a>
-          <a href="/tools/renewal-reminder-tool" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Renewal Reminder Planner</a>
-          <a href="/blog/stop-paying-for-subscriptions-you-forgot" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Find Forgotten Subscriptions</a>
-          <a href="/blog/subscription-audit-save-money" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Subscription Audit Guide</a>
-          <a href="/blog/annual-vs-monthly-billing" class="text-xs font-medium bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-colors">Annual vs Monthly Billing</a>
-        </div>
-      </div>
-
-      <div class="mt-14 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200 mx-auto mb-3"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
-        <h3 class="text-xl font-bold text-white mb-2">Track {entry.name} and all your subscriptions free with RenewTracker</h3>
-        <p class="text-blue-200 text-sm mb-5">Add {entry.name} and every other subscription, bill, and renewal to your personal dashboard. Get email reminders before every due date — never miss a payment.</p>
-        <a href="/register" class="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
-          Get started free <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
-      </div>
-
-      {related.length > 0 && (
-        <div class="mt-14 bg-gray-50 rounded-2xl p-6 sm:p-8">
-          <h3 class="text-lg font-bold text-gray-900 mb-5">More {entry.category} subscriptions</h3>
-          <div class="grid sm:grid-cols-2 gap-4">
-            {related.map((r) => (
-              <a key={r.slug} href={`/track/${r.slug}`} class="group bg-white border border-gray-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-sm transition-all">
-                <p class="text-xs font-semibold text-blue-600 mb-1 capitalize">{r.category}</p>
-                <h4 class="font-semibold text-gray-900 text-sm group-hover:text-blue-700 transition-colors">{r.name}</h4>
-                <p class="text-xs text-gray-500 mt-1 line-clamp-2">{r.description}</p>
-              </a>
-            ))}
-          </div>
-        </div>
+          {override.plansNote && <p>{override.plansNote}</p>}
+        </>
       )}
+
+      <h2>{entry.name} subscription price</h2>
+      <p>{pricingNote}</p>
+
+      <h2>{billingHeading}</h2>
+      <p>{trackBillingOptions(entry)}</p>
+
+      <h2>{entry.name} subscription free trial</h2>
+      <p>{override?.freeTrial ?? trackFreeTrial(entry)}</p>
+
+      {override?.priceChange && (
+        <>
+          <h2>{entry.name} subscription price increase and history</h2>
+          <p>{override.priceChange}</p>
+        </>
+      )}
+
+      <h2>What is {entry.name}?</h2>
+      {intro.map((para) => (
+        <p>{para}</p>
+      ))}
+
+      <div class="rt-facts">
+        <div class="rt-fact">
+          <span>Price</span>
+          <strong>{entry.pricing}</strong>
+        </div>
+        <div class="rt-fact">
+          <span>Billing cycle</span>
+          <strong>{entry.billingCycle}</strong>
+        </div>
+        <div class="rt-fact">
+          <span>Category</span>
+          <strong>{guide.label}</strong>
+        </div>
+        <div class="rt-fact">
+          <span>Status</span>
+          <strong>{entry.discontinued ? "Discontinued" : "Available"}</strong>
+        </div>
+      </div>
+      {officialUrl && (
+        <p>
+          Official {entry.name} website:{" "}
+          <a href={officialUrl} target="_blank" rel="noopener">{officialUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>
+        </p>
+      )}
+
+      <h2>Is {entry.name} worth it?</h2>
+      <p>{value}</p>
+
+      <h2>How to save money on {entry.name}</h2>
+      <p>{savingAdvice}</p>
+      <h3>Renewal tips for {entry.name}</h3>
+      <ol>
+        {renewalTips.map((tip) => (
+          <li>{tip}</li>
+        ))}
+      </ol>
+
+      <h2>{entry.name} subscription cancel: how to cancel {entry.name} step by step</h2>
+      <ol>
+        {cancellationTips.map((tip) => (
+          <li>{tip}</li>
+        ))}
+      </ol>
+      <h3>What happens after you cancel {entry.name}?</h3>
+      <p>{afterCancel}</p>
+
+
+      <h2>How to track {entry.name} renewals with RenewTracker</h2>
+      <p>RenewTracker is a free subscription and bill tracker that reminds you before every payment. Here is how to track {entry.name} in under a minute:</p>
+      <ol>
+        {trackingSteps.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+
+      <h2>{entry.name} FAQ</h2>
     </div>
 
-    <Footer />
-  </div>
+    <section>
+      <FaqSection items={faqItems} />
+    </section>
+
+    <div class="rt-links-panel">
+      <h3>Free tools for tracking {entry.name}</h3>
+      <div class="rt-chips">
+        <a href="/tools/subscription-calculator" class="rt-chip">Subscription cost calculator</a>
+        <a href="/tools/price-increase-calculator" class="rt-chip">Price increase calculator</a>
+        <a href="/tools/renewal-reminder-tool" class="rt-chip">Renewal reminder planner</a>
+        <a href="/blog/stop-paying-for-subscriptions-you-forgot" class="rt-chip">Find forgotten subscriptions</a>
+        <a href="/blog/subscription-audit-save-money" class="rt-chip">Subscription audit guide</a>
+        <a href="/blog/annual-vs-monthly-billing" class="rt-chip">Annual vs monthly billing</a>
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <section class="rt-related">
+        <h3>Alternatives to {entry.name} &amp; more {guide.label} subscriptions</h3>
+        <div class="rt-related-grid">
+          {related.map((r) => (
+            <a href={`/track/${r.slug}`} class="rt-related-card">
+              <small>{categoryGuide(r.category).label}</small>
+              <strong>{r.name}</strong>
+              <span>{r.pricing}</span>
+            </a>
+          ))}
+        </div>
+        <p style="margin: 16px 0 0; font-size: 0.86rem">
+          <a href={`/track#${entry.category}`} style="color: var(--rt-blue-ink); font-weight: 700">Browse all {guide.label} subscriptions →</a>
+        </p>
+      </section>
+    )}
+
+    <div class="rt-cta" style="margin-top: 40px">
+      <div class="rt-cta-mark">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+      </div>
+      <h2>Track {entry.name} and all your subscriptions free</h2>
+      <p>Add {entry.name} and every other subscription, bill, and renewal to your personal dashboard. Get email reminders before every due date — never miss a payment.</p>
+      <a href="/register" class="rt-btn rt-btn--light rt-btn--lg">Get started free</a>
+    </div>
+  </main>
+
+  <Footer />
 </BaseLayout>

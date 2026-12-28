@@ -1,0 +1,457 @@
+# RenewTracker — Change Log & GSC Notes
+
+> Convention: every new change to this project gets an entry appended at the
+> bottom under "Changelog" (date, what changed, files touched, why).
+> GSC analysis lives at the top and is refreshed whenever new Search Console
+> exports are dropped into `../renew-gsc-data/`.
+
+---
+
+## GSC Analysis — Last 3 Months (2026-09-27 → 2026-12-26)
+
+Source: `../renew-gsc-data/` (Web search type, last 3 months, 7 CSVs)
+Totals from Pages.csv: **75 clicks, 312,934 impressions, ~0.024% CTR**
+
+### Headline numbers
+| Device | Clicks | Impressions | CTR | Avg Pos |
+|---|---|---|---|---|
+| Mobile | 41 | 20,819 | 0.20% | 15.6 |
+| Desktop | 33 | 288,970 | 0.01% | 9.19 |
+| Tablet | 1 | 405 | 0.25% | 12.63 |
+
+Monthly trend (Chart.csv):
+| Month | Impressions | Clicks |
+|---|---|---|
+| 2026-09 | 5,026 | 5 |
+| 2026-10 | 56,689 | 20 |
+| 2026-11 | 77,013 | 28 |
+| 2026-12 | 171,466 | 22 |
+
+Impressions are growing fast (Dec ≈ 3x Oct), but clicks are flat/declining.
+The site is being *shown* a lot (avg position ~9) but almost never *clicked*.
+
+### By section
+| Section | Impressions | Clicks | Notes |
+|---|---|---|---|
+| `/track/*` | 290,433 | 45 | ~93% of all impressions; funimation + deezer + mubi + myfitnesspal + soundcloud alone ≈ 196k |
+| `/blog/*` | 8,358 | 8 | Best CTR section after home |
+| `/domains/*` | 6,721 | 4 | High position (poor) ranking, high intent |
+| `/tools/*` | 6,632 | 4 | Yearly + monthly calculators ~4.8k imp, 0 clicks |
+| `/` (home) | 516 | 13 | **Best CTR on site (2.5%)** |
+| `/compare/*` | 121 | 0 | Almost no visibility yet |
+| auth/legal | ~160 | 1 | Ignore |
+
+### Biggest problems found
+1. **Duplicate URLs via trailing slash.** 127 of 311 page rows are the same
+   page reported twice (`/track/peacock/` and `/track/peacock`). ~148k
+   impressions are split across duplicate variants. Apex/www + slash
+   canonicalisation is inconsistent in indexing. → Fix canonical tags +
+   Cloudflare/redirect rule to one canonical form (currently sitemap/site
+   uses `https://www.renewtracker.net/...` and Astro trailingSlash is unset).
+2. **Near-zero CTR despite page-1/2 rankings.** 14 URLs have >1,000
+   impressions and literally 0 clicks. Worst offenders:
+   - `/track/funimation` 70,644 imp, 3 clicks (main query "funimation price" 67,143 imp, 0 clicks, pos 7.6)
+   - `/track/deezer` 36,785 imp, 0 clicks ("deezer price" 23,551 imp, pos 8.18)
+   - `/track/mubi` 35,437 imp, 1 click
+   - `/track/myfitnesspal-premium` 26,552 imp, 0
+   - `/track/soundcloud-go` 25,473 imp, 0
+   - `/track/discovery-plus` 15,984 imp, 0 (pos 4.07! — should be clicking)
+   - `/track/peacock` 14,364 imp, 1
+   - `/track/apple-music`, `/track/amazon-music-unlimited` ~7k each, 0
+   - `/tools/yearly-subscription-calculator` 2,869 imp, 0
+   - `/domains/domain-renewal-price-comparison` 1,508 imp, 1
+   - `/blog/best-subscription-tracker-apps` 1,481 imp, 0
+   This screams **title/meta mismatch + product-snippet appearance**.
+3. **Product snippets without rich data.** Search appearance shows
+   **Product snippets: 34,982 impressions, 0 clicks, avg pos 4.9**. The
+   "product" style results for price queries are being shown but not clicked
+   — either missing/incomplete Product schema (price, availability, rating)
+   or the displayed price snippet is wrong/outdated for these services.
+   High-value queries are *price-intent* ("<service> price/cost/subscription"),
+   so rich result quality is the #1 lever.
+4. **Traffic is overwhelmingly US (167k imp, 20 clicks, pos 9.64)** plus
+   Brazil 47k (0 clicks), Canada 10k, Russia 9.2k — classic sign of
+   broad/low-relevance impressions (image or product carousel) rather than
+   intent-matched organic clicks. Non-English queries (French/German/Spanish:
+   "apple music abonnement/prijs/kosten", "economist abonnement") rank but
+   don't convert because pages are English-only — worth deciding
+   intentionally (target or de-target).
+5. **Brand query is the only strong performer.** "nebula renewal fee" +
+   "nebula renewal" + variants → 19 clicks on `/track/nebula`, pos ~5.9–7.1.
+   This shows the renewal-intent angle works when the query matches the page.
+6. **`/track/funimation/` (70k imp) is an anomaly** — Funimation shut down /
+   merged into Crunchyroll; a huge volume of stale "funimation price /
+   subscription / free trial" queries is hitting a page that can't satisfy
+   them. Needs a clear "Funimation is discontinued → see Crunchyroll" answer
+   or the page is wasted traffic forever.
+7. **`/compare/*` and most `/domains/*` have no traction yet** — plenty of
+   high-intent domain queries ("domain renewal fees" 865 imp pos 73,
+   "domain renewal price comparison" pos 70) stuck on page 7–8. Content/
+   authority gap, not a CTR bug.
+8. **`/blog/best-subscription-tracker-apps`** 1,481 imp, 0 clicks at pos ~28
+   — needs better title/meta + internal links if it is to be a money page.
+9. **Only 28 clicks attributed across top 1,000 queries; 45 clicks across
+   tracked pages.** Queries.csv is capped at 1,000 rows so the long tail is
+   truncated; the head queries above are the whole story.
+
+### Priority actions derived from GSC
+1. **Fix trailing-slash / canonical duplication** (sitewide, free win).
+2. **Rewrite titles/metas for the 14 zero-click money pages** to match the
+   exact price-intent queries (put "$X/mo", "2026 price", "cancel" in title).
+3. **Audit Product/Offer schema** on `/track/*` price pages to win the
+   product-snippet CTAs (price, currency, availability, rating, reviewedBy).
+4. **Refresh the top 10 `/track/*` price pages** with current pricing tables
+   above the fold and a direct "Price:" answer (funimation, deezer, mubi,
+   myfitnesspal, soundcloud, discovery+, peacock, economist, apple music,
+   medium, amazon music unlimited, pandora).
+5. **Turn high-impression zero-click queries into sections**: e.g.
+   "myfitnesspal premium discount", "deezer free trial", "funimation free
+   trial", "economist subscription malaysia/france/germany".
+6. **Decision on Funimation**: add discontinued banner + Crunchyroll CTA.
+7. **Boost `/tools/*` CTR** (yearly/monthly calculators have ~4.8k imp, 0
+   clicks) via better titles + FAQ rich results.
+8. **Build domain section authority** (`/domains/*` at pos 16–70) or prune.
+9. **Decide geo/language strategy** (de-target non-English vs. localise).
+10. Re-run GSC in 4 weeks after title/schema fixes and diff CTR on the
+    zero-click page list.
+
+---
+
+## Changelog
+
+### 2026-12-28 — Project detection + GSC baseline analysis
+- **What:** Detected full project structure/stack; analysed 3 months of GSC
+  data from `../renew-gsc-data/`; created this `new.txt`.
+- **Files touched:** `new.txt` (new).
+- **Findings:** Astro 5 static + React 19 + Supabase + Cloudflare Pages;
+  126 subscription pages, 32 blog posts, 16 domain pages, 7 tools, 7
+  comparisons. GSC: 75 clicks / 312,934 impressions; trailing-slash URL
+  duplication, product-snippet schema gap, and price-intent CTR collapse on
+  top `/track/*` pages are the key issues (details above).
+- **Notes:** `AGENTS.md` still contains stale Next.js boilerplate and should
+  be corrected; README counts (29 articles) are outdated vs. actual (32).
+- **Next:** await approval before implementing canonical/title/schema fixes;
+  log every subsequent change here.
+
+### 2026-12-28 — GSC CTR fixes: clickable money pages + canonical consolidation
+- **What:** Implemented the top GSC fixes derived from the "impressions but no
+  clicks" analysis.
+  - **Schema fix:** Removed `Product` + `AggregateOffer` JSON-LD from
+    `/track/*` pages (caused 34,982 Product-snippet impressions / 0 clicks) and
+    replaced it with `Article` + existing `FAQPage` + `BreadcrumbList`.
+  - **Title/meta rewrite:** `/track/*` titles now lead with the price and query
+    intent (`"{Name} Price 2026: $10.99/mo — Cost & How to Cancel"`), meta
+    descriptions start with the actual price answer.
+  - **Above-the-fold answer box:** Added a highlighted "How much does {Name}
+    cost?" section, H1 changed to `"{Name} Price {Year}"`.
+  - **Funimation:** Marked discontinued with banner + Crunchyroll `$7.99/mo`
+    CTA; title/H1/schema reflect discontinued status.
+  - **Canonical consolidation:** `BaseLayout` now strips trailing slashes from
+    default canonicals and `og:url`; added `functions/_middleware.ts` 301
+    redirect from `/path/` → `/path` (fixes 127 duplicate URLs / 148k split
+    impressions); `astro.config.ts` sets `trailingSlash: "never"` and strips
+    trailing slashes from sitemap URLs.
+  - **Stale counts fixed:** `/blog` title/description now use `blogPosts.length`
+    (32, was 29); `/tools` title uses `tools.length` (7, was 6).
+- **Files touched:** `src/pages/track/[slug].astro`, `src/layouts/BaseLayout.astro`,
+  `src/data/subscriptions.ts`, `src/pages/blog.astro`, `src/pages/tools/index.astro`,
+  `astro.config.ts`, `functions/_middleware.ts` (new), `new.txt`.
+- **Verified:** `npm install` + `npm run build` pass (204 pages). Checked output:
+  no `Product` schema remains; canonical no-slash on all pages; sitemap URLs
+  no-slash; Funimation shows discontinued banner + Crunchyroll link.
+- **Next:** Re-submit sitemap in GSC, monitor 2–4 weeks for CTR lift on deezer /
+  mubi / myfitnesspal / soundcloud / discovery+ / peacock / apple-music /
+  amazon-music-unlimited / yearly-subscription-calculator; consider adding
+  premium price tables (free trial, discount, annual-vs-monthly) and domain
+  page authority work.
+
+### 2026-12-28 — Premium editorial redesign ("paper & ink" system)
+- **What:** Rebuilt the entire public site in a premium editorial style modeled
+  on the ManchesterDerby design system — warm paper palette (`#f4f1e8`),
+  deep ink panels, Bricolage Grotesque + Manrope + Barlow Condensed typography,
+  top-stripe header, dark dashboard mockup hero, editorial cards, FAQ
+  accordions, dark CTA banners, and a structured footer.
+  - **Design system:** Added ~900-line `rt-*` component layer to
+    `src/styles/globals.css` (header/footer, buttons, pills, hero, dark panels,
+    `rt-mock-*` dashboard mockup, cards, steps, chips, link cards, FAQ,
+    editorial article layout, answer box, facts, tables, pros/cons, prose,
+    auth split layout). Updated `@theme` fonts and paper body background.
+  - **Chrome:** Rewrote `BaseLayout.astro` (Google Fonts, theme-color, skip
+    link, `<div id="main">`), `Navbar.astro` (sticky, top stripe, RT mark,
+    mobile menu), `Footer.astro` (dark 4-column), `Breadcrumbs.astro`,
+    `FaqSection.astro`.
+  - **Homepage:** Rewrote `HomeContent.tsx` as a premium landing page — hero
+    with cycling-currency dashboard mockup, stats band, feature cards, category
+    grid, 3-step how-it-works, guide chips, link cards, testimonials, blog
+    cards, FAQ, CTA.
+  - **Content templates:** Rewrote `track/[slug]`, `tools/[slug]`,
+    `domains/[slug]`, `compare/[slug]`, `blog/[slug]` with the new editorial
+    layout (`rt-article`, `rt-answer`, `rt-notice`, `rt-body`, `rt-links-panel`,
+    `rt-related`, `rt-prevnext`, etc.).
+  - **Index pages:** Rewrote `track/index` (with live client-side search filter
+    per category), `domains/index`, `compare/index`, `tools/index`, `blog`.
+  - **Static & auth pages:** Rewrote `about`, `contact`, `privacy`, `terms`;
+    added shared `AuthShell.astro` and migrated `login`, `register`,
+    `forgot-password`, `reset-password` to a premium split layout.
+- **Files touched:** `src/styles/globals.css`, `src/layouts/BaseLayout.astro`,
+  `src/components/{Navbar,Footer,Breadcrumbs,FaqSection,AuthShell}.astro`,
+  `src/components/HomeContent.tsx`, `src/pages/index.astro`,
+  `src/pages/track/{index,[slug]}.astro`, `src/pages/tools/{index,[slug]}.astro`,
+  `src/pages/domains/{index,[slug]}.astro`,
+  `src/pages/compare/{index,[slug]}.astro`, `src/pages/blog.astro`,
+  `src/pages/blog/[slug].astro`, `src/pages/{about,contact,privacy,terms,login,register,forgot-password,reset-password}.astro`,
+  `new.txt`.
+- **Verified:** `npm run build` passes — 204 pages built in ~2.1s.
+- **Next:** Restyle dashboard React components (`DashboardShell.tsx`,
+  `ItemsPage.tsx`, etc.) to match the new theme; fix stale `AGENTS.md`.
+
+### 2026-12-28 — Full /track guides + LLM discoverability
+- **What:** Expanded all 125 `/track/*` pages into complete guides and added
+  LLM-friendly discovery endpoints.
+  - **Track content:** Added `src/lib/track-content.ts` with category-specific
+    context and helpers; every `/track/*` page now includes: What is {Service}?,
+    pricing at a glance (facts grid), Is it worth it?, How to save money +
+    renewal tips, step-by-step cancellation, what happens after canceling,
+    how to track renewals with RenewTracker, and 3 extra FAQs (merged into the
+    FAQPage schema). Added `HowTo` JSON-LD for cancellation steps.
+  - **LLM endpoints:** New `/llms.txt` (index of all 125 track guides, 32 blog
+    posts, tools, domains, comparisons) and `/llms-full.txt` (full markdown of
+    all track guides + blog articles + tools/domains/comparisons), generated at
+    build time via Astro endpoints; removed stale `public/llms.txt`.
+    Added `<link rel="alternate">` tags in `BaseLayout`.
+  - **Crawler access:** `public/robots.txt` now allows GPTBot, OAI-SearchBot,
+    ChatGPT-User, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot,
+    Google-Extended, Applebot-Extended, CCBot, Bingbot. Sitemap excludes `.txt`.
+- **Verified:** `npm run build` passes (204 pages); `/llms.txt` (43 KB) and
+  `/llms-full.txt` (678 KB) generated; sample `/track/netflix` and discontinued
+  `/track/funimation` render all new sections and HowTo schema.
+
+### 2026-12-28 — New US/UK/AUS calculators in /tools
+- **What:** Added 5 high-value calculators to `/tools` with React components,
+  currency support (USD/GBP/EUR/AUD/CAD), how-to steps, FAQs, and LLM output:
+  - `/tools/mortgage-calculator` — mortgage repayment + extra payment savings
+  - `/tools/loan-repayment-calculator` — personal/car loan repayment
+  - `/tools/credit-card-payoff-calculator` — payoff time, interest, minimum vs 3-year comparison
+  - `/tools/bnpl-installment-calculator` — Klarna/Afterpay/Clearpay instalments and fees
+  - `/tools/price-increase-calculator` — renewal price-hike percentage and yearly cost
+- **Files:** `src/data/tools.ts`, `src/components/tools/{calc.ts,MortgageCalculator,LoanRepaymentCalculator,CreditCardPayoffCalculator,BNPLCalculator,PriceIncreaseCalculator}.tsx`,
+  `src/pages/tools/[slug].astro`, `src/pages/llms-full.txt.ts`.
+- **Verified:** build passes (209 pages); all new tool routes return 200 and appear on `/tools`.
+
+### 2026-12-28 — Expanded /track to 305 unique service guides
+- **What:** Added 182 new subscription guides covering high-usage services in
+  the US, UK, Australia, Middle East/Gulf, and Africa. Removed duplicate
+  Slack/Zoom records. `/track` now has **305 unique service pages** (306 URLs
+  with index) across communication, entertainment, financial, gaming,
+  lifestyle, and tech.
+  - **Regions:** MENA services (Shahid VIP, OSN+, TOD, Anghami, Tabby, Tamara,
+    Careem Plus, Talabat Pro, noon VIP, Botim, Almentor, Viu); African
+    services (Showmax, DStv, Boomplay, Canal+, Jumia Prime, Takealot More,
+    PiggyVest, Cowrywise); UK (ITVX, Channel 4+, NOW, Sky, Hayu, Monzo,
+    ClearScore, The Times, Guardian, Telegraph, FT); Australia (Stan, Binge,
+    Kayo, Foxtel Now, Optus Sport, MYOB, PocketSmith, Sweat, Centr); US
+    (Walmart+, Target Circle 360, Instacart+, DashPass, Uber One, Costco,
+    Sam's Club, AMC+, BET+, SiriusXM, TurboTax, monarch/Copilot, etc.).
+  - **Implementation:** New `src/data/extra-subscriptions.ts` with generated
+    category-aware renewal/cancellation tips and FAQs; `subscriptions.ts`
+    imports and concatenates base + extra entries. All pages automatically get
+    full guide sections, HowTo/FAQ schema, llms.txt, and llms-full.txt entries.
+- **Verified:** `npm run build` passes (389 pages); 305 `/track/*` service pages
+  plus index in `dist/track`; sample new routes return 200.
+
+### 2026-12-28 — Added 235 global/Russia/populous-country service guides
+- **What:** Added 235 more unique `/track` guides, bringing `/track` to
+  **540 unique service pages** (541 URLs with index).
+  - **Russia/CIS:** Yandex Plus, Kinopoisk, Okko, Wink, IVI, More.tv, START,
+    Kion, Premier, Yandex Music, VK Music, Zvuk, Bookmate, Litres, MyBook,
+    VK Combo, SberPrime, MTS Premium, Ozon Premium, WB Club, Yandex 360,
+    Yandex Disk, Cloud Mail.ru, Tinkoff Pro, Alfa-Smart, Kaspersky Plus.
+  - **India/South Asia:** JioSaavn, Gaana, JioHotstar, ZEE5, SonyLIV, Sun NXT,
+    aha, ALTBalaji, Airtel Xstream, Tata Play Binge, Hungama, Wynk, Times
+    Prime, ET Prime, Moneycontrol Pro, cult.fit, HealthifyMe, Unacademy,
+    Physics Wallah, Disney+ Hotstar, foodpanda Pro.
+  - **China:** iQIYI VIP, Tencent Video, Youku, Bilibili, Mango TV, QQ Music,
+    NetEase Cloud Music, Baidu Netdisk, WPS Office, Taobao 88VIP, JD Plus,
+    Ximalaya, Qidian, Kugou Music.
+  - **SE Asia/LatAm/Africa/Japan/Korea/Europe:** Vidio, RCTI+, WeTV, JOOX,
+    Gojek+, GrabUnlimited, Shopee VIP, Globoplay, Telecine, ViX Premium,
+    Rappi Prime, Meli+, Nubank Ultravioleta, Watch iT, Weyyak, IrokoTV,
+    AfroLandTV, GOtv, StarTimes, M-KOPA, Sun King, Hulu Japan, U-NEXT, ABEMA,
+    Coupang WOW, Melon, Wavve, TVING, WOW, RTL+, SkyShowtime, Movistar Plus+,
+    BluTV, Exxen, tabii, Player, Allegro Smart!, Videoland, Viaplay, and more.
+  - **Global news/finance/tech/fitness:** NYT-style local papers (LA Times,
+    Boston Globe, Globe and Mail, SMH, AFR, The Hindu, SCMP, Nikkei Asia,
+    Straits Times), ChatGPT Pro, Claude Max, Cursor Pro, Semrush, Ahrefs,
+    Runway, Synthesia, Descript, ChatGPT-style AI tools, Coinbase One, Koinly,
+    H&R Block, Taxfix, Planet Fitness, PureGym, Alo Moves, meal-kit and
+    subscription-box services.
+- **Files:** `src/data/global-subscriptions.ts`,
+  `src/data/more-global-subscriptions.ts`, `src/data/extra-subscriptions.ts`,
+  `src/data/subscriptions.ts`.
+- **Verified:** 540 unique slugs/names, `npm run build` passes (624 pages),
+  sample new routes return 200, `/llms.txt` and `/llms-full.txt` updated.
+
+### 2026-12-28 — Final global gaps covered
+- **What:** Added 75 remaining globally popular services discovered in a gap
+  audit: Crave, Criterion Channel, Plex Pass, Rakuten Viki, Kocowa, Gaia,
+  MagellanTV, Wondrium, Kobo Plus, Amazon Kids+, The Athletic, Forbes, Fortune,
+  Business Insider, The Independent, Irish Times, Japan Times, Times of India+,
+  Jasper, HeyGen, Windsurf, Lovable, Fireflies.ai, Atlassian Cloud, Miro,
+  Proton Mail Plus, CyberGhost, PIA, Malwarebytes, Avast One, Carbonite,
+  Dropbox Sign, Freshdesk, BigCommerce, GitLab Premium, Sketch, Jotform,
+  Sprout Social, Wasabi, Vimeo Premium, Cisco Webex, GoTo Meeting, Seeking
+  Alpha, Motley Fool, Morningstar, Stash, myFICO, TaxAct, TaxSlayer, Aura,
+  Twitch Turbo, ESO Plus, Fallout 1st, Pokémon HOME, Brawl Pass, Pass Royale,
+  Garmin Connect+, Zwift, Grindr XTRA, Grubhub+, Glovo Prime, Wolt+, Swiggy
+  One, Zomato Gold, Zepto Pass, BigBasket bbStar, Flipkart Plus, Cronometer
+  Gold, Cerebral, Ro Body, Ring Protect, Nest Aware, Arlo Secure, AAA, RAC.
+- **Result:** `/track` now has **615 unique service pages** (616 URLs).
+- **Verified:** build passes (699 pages); no duplicate slugs/names; sample routes 200.
+
+### 2026-12-28 — SEO and ranking improvements
+- **Technical SEO:** Added proper Organization, WebSite, and homepage
+  SoftwareApplication schema; upgraded robots meta to
+  `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`;
+  dynamic `noindex` on auth pages and 404; added custom `404.astro`; excluded
+  auth/admin/dashboard/api/404/.txt from sitemap and disallowed them in
+  robots.txt.
+- **Structured data:** Article schema with dates/author/publisher/logo on all
+  `/track/*`, `/blog/*`, `/domains/*`, `/compare/*` pages; WebApplication +
+  HowTo schema on tools; breadcrumb schema remains; FAQPage via FaqSection.
+  Added `og:type=article` + `article:published_time` / `article:modified_time`.
+- **E-E-A-T & content signals:** Added visible editorial byline + "last
+  updated" note on track/blog/domains/compare/tools; linked official provider
+  sites where available; category label humanized on track pages.
+- **Internal linking:** Track pages now show up to 8 alternatives in the same
+  category, link to the category anchor on `/track`, and `/track` sections have
+  category IDs. Related category links use human-readable labels.
+- **Verified:** `npm run build` passes (700 pages); sitemap has 686 indexable
+  URLs, excludes auth/admin/dashboard/404/llms; login shows noindex; 404 built;
+  track pages output Article schema + editorial note + alternatives.
+
+### 2026-12-28 — 6 more subscription calculators + rename Guides → Track
+- **What:** Added 6 data-driven subscription calculators to `/tools` (now 17
+  tools): Subscription Stack Cost Calculator (popular preset services with
+  category breakdown), Cost Per Use Calculator, Family Plan Cost Split
+  Calculator, Annual vs Monthly Billing Calculator, Next Renewal Date
+  Calculator, Cancellation Savings Calculator. Each has HowTo steps and FAQs.
+- **Navigation:** Renamed navbar "Guides" to "Track"; updated homepage/track
+  index wording from "Guides" to "Track"/"pages" and fixed stale "120+" count.
+- **Verified:** build passes (706 pages); all 6 new tool routes return 200;
+  `/tools` title shows 17 tools; navbar label is Track.
+
+### 2026-12-28 — Fix fixed-header overlap on breadcrumbs/index pages
+- **Cause:** `.rt-header` is `position: fixed` (72px tall) but `.rt-crumbs`,
+  `.rt-index-hero`, and `.rt-prose` had no top offset, so content rendered
+  under the navbar/logo.
+- **Fix:** Added 72px+ top offset to `.rt-crumbs`, `.rt-index-hero`, and
+  `.rt-prose` in `src/styles/globals.css`. Article breadcrumbs on `/track/*`,
+  `/blog/*`, `/compare/*`, `/domains/*`, `/tools/*` and index/static pages now
+  start below the fixed header.
+- **Verified:** Build passes (706 pages).
+
+### 2026-12-28 — UI/UX v2 redesign pass
+- **Header/layout:** Replaced fixed header (which caused overlap and fragile
+  padding offsets) with a sticky glass header (3px blue/ink stripe, 64px tall,
+  pill nav with active state, blue CTA). Removed old 72px content offsets.
+- **Design system:** Refined tokens (paper/ink/blue palette, 22px radii, softer
+  shadows), fluid editorial typography, consistent 1240px container + 880px
+  article measure, section rhythm, equal-height cards, refined buttons/pills,
+  chips/search, dark hero panel/CTA/footer, and form control styling across
+  tools/auth/contact.
+- **Responsive:** New breakpoints for 4→3→2→1 grids, stacked hero actions,
+  article padding, footer columns, 2-col band stats, and reduced-motion
+  support. Added `overflow-x: clip` without breaking sticky.
+- **Verified:** `npm run build` passes (706 pages).
+
+### 2026-12-28 — Homepage v3 premium redesign
+- **What:** Rebuilt the homepage from scratch (`HomeContent.tsx` + new `hm-*`
+  CSS system) with a high-end editorial/fintech art direction:
+  - Full-bleed hero with grid texture, oversized display headline, dual CTAs,
+    trust row, and a realistic dark dashboard mockup (sidebar, spend metric,
+    sparkline, mini stats, subscription rows) with floating reminder/savings
+    cards.
+  - Auto-scrolling service marquee + editorial stats strip using real data
+    (615+ track pages, 17 tools, 34 currencies, $0).
+  - Bento feature grid (smart reminders timeline, spend bars, currency chips,
+    privacy panel, recurring bills).
+  - Rebuilt how-it-works, real category directory with counts/examples from
+    `subscriptions` data, "Most tracked this year" links with real prices,
+    testimonials, journal cards, two-column FAQ, and oversized dark final CTA.
+  - Fully responsive at 1080/900/680px breakpoints, reduced-motion support.
+- **Data:** `src/pages/index.astro` now computes real track/tool counts,
+  category counts, and popular service prices and passes them as props.
+- **Verified:** `npm run build` passes (706 pages); homepage returns 200 with
+  new sections.
+
+### 2026-12-28 — GSC-driven money page upgrades + trust cleanup
+- **What:** Implemented the highest-impact fixes from the GSC data:
+  - **15 top zero-click pages upgraded** with custom overrides
+    (`src/data/track-overrides.ts`): Funimation, Deezer, MUBI, MyFitnessPal
+    Premium, SoundCloud Go, Discovery+, Peacock, Apple Music, Amazon Music
+    Unlimited, Medium, Pandora, YouTube Music, The Economist, EA Play, Disney+.
+    Each gets query-matched titles/meta, rewritten H1/lead, quick answer, plan
+    comparison table, free-trial section, price-change/history notes, custom
+    renewal/cancellation steps, targeted FAQs, official source URL, and
+    verified-date note.
+  - **Template support:** `track/[slug].astro` now renders override plans,
+    free trial, price history, deduped FAQs, override tips and source links;
+    added Price Increase Calculator chip to every track page.
+  - **LLM sync:** `llms-full.txt` now outputs overrides (plans table, quick
+    answers, trial, price history, custom FAQs).
+  - **Trust/E-E-A-T:** Removed fabricated AggregateRating/Review schema from
+    homepage; added `/editorial-policy` page (research method, corrections,
+    independence, scaled-content disclosure) linked from footer and every
+    editorial note.
+- **Verified:** `npm run build` passes (707 pages); Deezer/Funimation pages
+  show new titles, plan tables, trials, history and editorial links.
+
+### 2026-12-28 — Subscription-intent keyword coverage on every /track page
+- **What:** Added data-driven sections and FAQs to all 615 `/track/*` pages
+  targeting the keyword patterns: `{Service} subscription price`,
+  `{Service} subscription free trial`, `{Service} subscription cancel`,
+  `{Service} subscription monthly`, `{Service} subscription 1 month`, and
+  `{Service} subscription Standard`.
+  - New helpers in `src/lib/track-content.ts`: `trackFreeTrial`, `trackMonthly`,
+    `trackOneMonth`, `trackStandard`; each page renders matching H2 sections
+    (monthly availability is derived from `billingCycle`, discontinued/annual
+    services get accurate alternative copy).
+  - Added 6 matching FAQ Q&As per page (merged/deduped with service FAQs and
+    included in FAQPage schema). Updated generic meta descriptions and renamed
+    pricing/cancel headings to include the target phrases.
+  - Synced `/llms-full.txt` with the new sections and generic free-trial copy.
+- **Verified:** `npm run build` passes (707 pages); `/track/hbo-max` now renders
+  all six modifier headings plus FAQs; llms-full contains them.
+
+### 2026-12-28 — More subscription-intent modifiers on every /track page
+- **What:** Added 7 additional modifier sections and FAQ Q&As to all 615
+  `/track/*` pages:
+  - `{Service} subscription yearly cost`
+  - `{Service} subscription discount and promos`
+  - `{Service} subscription family plan` (detects family/duo plans from data)
+  - `{Service} subscription student discount`
+  - `{Service} subscription price increase` (uses custom override history when available)
+  - `{Service} subscription refund policy`
+  - `{Service} subscription renewal date`
+  Plus 7 matching FAQ questions merged into FAQPage schema; synced
+  `/llms-full.txt` with all new sections.
+- **Verified:** build passes (707 pages); `/track/hbo-max` shows all modifier
+  headings and expanded FAQ list.
+
+### 2026-12-28 — Trimmed modifier sections to essential intents only
+- **Removed** the seven generic extra sections/FAQs added previously (yearly,
+  discount, family, student, price increase generic, refund, renewal date) and
+  the earlier generic monthly/1-month/Standard/one-month-only helpers where
+  they were redundant.
+- **Kept/core per page:** subscription price, subscription monthly and annual
+  cost (adapted to billing cycle), subscription free trial, subscription
+  cancel, plans table and price-increase history only for services with real
+  override data, plus 6 core FAQs (worth it, avoid auto-renewal, tracking,
+  cost, free trial, cancel).
+- **Synced:** llms-full updated to the lean structure.
+- **Verified:** build passes (707 pages).
+
+### 2026-12-28 — /sitemap.xml now lists every indexable URL
+- Replaced the index stub with a full `<urlset>` generated from subscriptions,
+  blog posts, tools, domains, comparisons, and static pages (693 URLs,
+  matching sitemap-0.xml). Dev/preview/production `/sitemap.xml` returns 200.

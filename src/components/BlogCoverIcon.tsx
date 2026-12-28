@@ -13,15 +13,15 @@ const ICON_MAP: Record<string, LucideIcon> = {
 };
 
 const COLOR_MAP: Record<string, string> = {
-  banknote: "bg-green-100 text-green-600",
+  banknote: "bg-blue-100 text-blue-600",
   clipboard: "bg-blue-100 text-blue-600",
-  creditcard: "bg-red-100 text-red-600",
-  tv: "bg-purple-100 text-purple-600",
+  creditcard: "bg-gray-100 text-gray-600",
+  tv: "bg-blue-100 text-blue-600",
   receipt: "bg-gray-100 text-gray-600",
-  search: "bg-amber-100 text-amber-600",
-  dumbbell: "bg-orange-100 text-orange-600",
-  monitor: "bg-indigo-100 text-indigo-600",
-  chart: "bg-cyan-100 text-cyan-600",
+  search: "bg-gray-100 text-gray-600",
+  dumbbell: "bg-gray-100 text-gray-600",
+  monitor: "bg-blue-100 text-blue-600",
+  chart: "bg-blue-100 text-blue-600",
 };
 
 export function getCoverColors(iconName: string): string {

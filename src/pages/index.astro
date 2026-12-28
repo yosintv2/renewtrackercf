@@ -3,35 +3,53 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import HomeContent from "../components/HomeContent";
+import { subscriptions } from "../data/subscriptions";
+import { tools } from "../data/tools";
+import { categoryGuide } from "../lib/track-content";
 
-const year = new Date().getFullYear();
+const year = 2027;
+
+const trackCount = subscriptions.length;
+const toolCount = tools.length;
+const categoryOrder = ["entertainment", "tech", "financial", "lifestyle", "communication", "gaming"];
+const categoryExamples: Record<string, string> = {
+  entertainment: "Netflix, Spotify, Disney+, JioHotstar, Shahid VIP",
+  tech: "ChatGPT, Notion, Adobe, Microsoft 365, Canva",
+  financial: "Klarna, Tabby, QuickBooks, Xero, TurboTax",
+  lifestyle: "Duolingo, Calm, Uber One, Costco, HelloFresh",
+  communication: "Slack, Zoom, Discord Nitro, X Premium, Telegram",
+  gaming: "Xbox Game Pass, PS Plus, EA Play, Roblox Premium",
+};
+const categories = categoryOrder.map((key) => ({
+  key,
+  label: categoryGuide(key).label,
+  count: subscriptions.filter((s) => s.category === key).length,
+  examples: categoryExamples[key] ?? "",
+}));
+const popularSlugs = [
+  "netflix",
+  "spotify",
+  "chatgpt-plus",
+  "adobe-creative-cloud",
+  "xbox-game-pass-ultimate",
+  "amazon-prime",
+  "jiohotstar",
+  "yandex-plus",
+  "shahid-vip",
+];
+const popularServices = popularSlugs
+  .map((slug) => subscriptions.find((s) => s.slug === slug))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s))
+  .map((s) => ({ slug: s.slug, name: s.name, pricing: s.pricing, categoryLabel: categoryGuide(s.category).label }));
 ---
 
 <BaseLayout
   title={`RenewTracker: Free Subscription Tracker & Renewal Reminder App (${year})`}
   description="Track every subscription, bill, rent, loan, domain, and BNPL payment in one place. Get free email reminders before every due date. Netflix, Spotify, rent, credit cards — the best free subscription manager. Forever free."
 >
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "RenewTracker",
-    operatingSystem: "Web, iOS, Android",
-    applicationCategory: "FinanceApplication",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    aggregaterating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.8",
-      ratingCount: "127",
-      bestRating: "5",
-    },
-    review: [
-      { "@type": "Review", author: { "@type": "Person", name: "Sarah M." }, reviewBody: "Finally a subscription tracker that is actually free. The email reminders save me from forgotten renewals every month.", reviewRating: { "@type": "Rating", ratingValue: "5" } },
-      { "@type": "Review", author: { "@type": "Person", name: "James K." }, reviewBody: "I track Netflix, domains, and my car insurance all in one place. The multi-currency support is perfect for international subscriptions.", reviewRating: { "@type": "Rating", ratingValue: "5" } },
-    ],
-  })} />
-  <div class="min-h-screen bg-white overflow-x-hidden">
+  <div class="min-h-screen overflow-x-clip">
     <Navbar currentPath={Astro.url.pathname} />
-    <HomeContent client:load />
+    <HomeContent client:load trackCount={trackCount} toolCount={toolCount} categories={categories} popularServices={popularServices} />
     <Footer />
   </div>
 </BaseLayout>

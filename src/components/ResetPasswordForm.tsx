@@ -32,8 +32,8 @@ export default function ResetPasswordForm() {
   if (!hasSession) {
     return (
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center mx-auto mb-4">
-          <ShieldAlert class="w-7 h-7 text-amber-600" />
+        <div class="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+          <ShieldAlert class="w-7 h-7 text-gray-600" />
         </div>
         <h2 class="text-lg font-bold text-gray-900 mb-2">Invalid or expired reset link</h2>
         <p class="text-sm text-gray-500 mb-6">
@@ -52,8 +52,8 @@ export default function ResetPasswordForm() {
   if (done) {
     return (
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center mx-auto mb-3">
-          <CheckCircle2 class="w-6 h-6 text-green-600" />
+        <div class="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center mx-auto mb-3">
+          <CheckCircle2 class="w-6 h-6 text-blue-600" />
         </div>
         <h2 class="text-lg font-bold text-gray-900 mb-1">Password updated</h2>
         <p class="text-gray-500 text-sm">Redirecting to your dashboard&hellip;</p>
@@ -83,7 +83,7 @@ export default function ResetPasswordForm() {
   return (
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
       {error && (
-        <div class="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 mb-4 text-sm">
+        <div class="flex items-center gap-2 text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 mb-4 text-sm">
           <AlertCircle class="w-4 h-4 flex-shrink-0" />
           {error}
         </div>

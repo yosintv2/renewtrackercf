@@ -16,14 +16,14 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const CATEGORY_BAR: Record<string, string> = {
-  entertainment: "bg-purple-400", living: "bg-green-400", tech: "bg-blue-400",
-  lifestyle: "bg-orange-400", financial: "bg-red-400", other: "bg-gray-300",
+  entertainment: "bg-blue-400", living: "bg-blue-400", tech: "bg-blue-400",
+  lifestyle: "bg-gray-400", financial: "bg-gray-400", other: "bg-gray-300",
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  entertainment: "bg-purple-100 text-purple-700", living: "bg-green-100 text-green-700",
-  tech: "bg-blue-100 text-blue-700", lifestyle: "bg-orange-100 text-orange-700",
-  financial: "bg-red-100 text-red-700", other: "bg-gray-100 text-gray-600",
+  entertainment: "bg-blue-100 text-blue-700", living: "bg-blue-100 text-blue-700",
+  tech: "bg-blue-100 text-blue-700", lifestyle: "bg-gray-100 text-gray-700",
+  financial: "bg-gray-100 text-gray-700", other: "bg-gray-100 text-gray-600",
 };
 
 function daysUntil(dateStr: string): number {
@@ -46,13 +46,13 @@ function formatDate(dateStr: string): string {
 
 function DaysTag({ days }: { days: number }) {
   const base = "text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap";
-  if (days < 0) return <span className={cn(base, "bg-red-100 text-red-700")}>Overdue</span>;
-  if (days === 0) return <span className={cn(base, "bg-red-100 text-red-700")}>Today</span>;
-  if (days === 1) return <span className={cn(base, "bg-red-100 text-red-700")}>Tomorrow</span>;
-  if (days <= 3) return <span className={cn(base, "bg-red-100 text-red-700")}>{days} days left</span>;
-  if (days <= 7) return <span className={cn(base, "bg-orange-100 text-orange-700")}>{days} days left</span>;
-  if (days <= 30) return <span className={cn(base, "bg-yellow-100 text-yellow-700")}>{days} days left</span>;
-  return <span className={cn(base, "bg-green-100 text-green-700")}>{days} days left</span>;
+  if (days < 0) return <span className={cn(base, "bg-gray-100 text-gray-700")}>Overdue</span>;
+  if (days === 0) return <span className={cn(base, "bg-gray-100 text-gray-700")}>Today</span>;
+  if (days === 1) return <span className={cn(base, "bg-gray-100 text-gray-700")}>Tomorrow</span>;
+  if (days <= 3) return <span className={cn(base, "bg-gray-100 text-gray-700")}>{days} days left</span>;
+  if (days <= 7) return <span className={cn(base, "bg-gray-100 text-gray-700")}>{days} days left</span>;
+  if (days <= 30) return <span className={cn(base, "bg-gray-100 text-gray-700")}>{days} days left</span>;
+  return <span className={cn(base, "bg-blue-100 text-blue-700")}>{days} days left</span>;
 }
 
 export default function DashboardOverviewContent() {
@@ -166,7 +166,7 @@ export default function DashboardOverviewContent() {
               <div className="flex items-center gap-3 mt-2">
                 <span className="text-sm text-gray-400">{fmt(Math.round(totalYearly))}/year</span>
                 {dueSoon.length > 0 && (
-                  <span className="text-xs font-semibold bg-orange-500/20 text-orange-300 px-2 py-0.5 rounded-full">{dueSoon.length} due in 7 days</span>
+                  <span className="text-xs font-semibold bg-gray-500/20 text-gray-300 px-2 py-0.5 rounded-full">{dueSoon.length} due in 7 days</span>
                 )}
               </div>
             </div>
@@ -198,8 +198,8 @@ export default function DashboardOverviewContent() {
           <div className="grid grid-cols-3 gap-3">
             {[
               { label: "Total", value: subs.length, icon: Calendar, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
-              { label: "Overdue", value: overdue.length, icon: AlertTriangle, color: "text-red-600", bg: "bg-red-50", border: "border-red-100" },
-              { label: "Due soon", value: dueSoon.length, icon: Clock, color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100" },
+              { label: "Overdue", value: overdue.length, icon: AlertTriangle, color: "text-gray-600", bg: "bg-gray-50", border: "border-gray-100" },
+              { label: "Due soon", value: dueSoon.length, icon: Clock, color: "text-gray-600", bg: "bg-gray-50", border: "border-gray-100" },
             ].map(stat => {
               const Icon = stat.icon;
               return (
@@ -217,12 +217,12 @@ export default function DashboardOverviewContent() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center">
-                  <Bell className="w-3.5 h-3.5 text-red-500" />
+                <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center">
+                  <Bell className="w-3.5 h-3.5 text-gray-500" />
                 </div>
                 <span className="font-semibold text-gray-900 text-sm">Upcoming Payments</span>
                 {(overdue.length + upcoming.length) > 0 && (
-                  <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{overdue.length + upcoming.length}</span>
+                  <span className="bg-gray-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{overdue.length + upcoming.length}</span>
                 )}
               </div>
               <a href="/dashboard/reminders" className="text-xs text-blue-600 font-medium hover:underline py-1.5">View all</a>
@@ -230,7 +230,7 @@ export default function DashboardOverviewContent() {
             <div className="divide-y divide-gray-50">
               {[...overdue, ...upcoming].length === 0 ? (
                 <div className="text-center py-10">
-                  <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-green-400" />
+                  <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-blue-400" />
                   <p className="text-sm font-medium text-gray-700">Nothing due this month</p>
                 </div>
               ) : (
@@ -254,8 +254,8 @@ export default function DashboardOverviewContent() {
           {byCategory.length > 0 && (
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50">
-                <div className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center">
-                  <TrendingDown className="w-3.5 h-3.5 text-indigo-600" />
+                <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center">
+                  <TrendingDown className="w-3.5 h-3.5 text-blue-600" />
                 </div>
                 <span className="font-semibold text-gray-900 text-sm">Spend by Category</span>
               </div>

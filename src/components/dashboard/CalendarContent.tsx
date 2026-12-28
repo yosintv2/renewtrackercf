@@ -11,11 +11,11 @@ type Subscription = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  entertainment: "bg-purple-500",
-  living: "bg-emerald-500",
+  entertainment: "bg-blue-500",
+  living: "bg-blue-500",
   tech: "bg-blue-500",
-  lifestyle: "bg-orange-500",
-  financial: "bg-rose-500",
+  lifestyle: "bg-gray-500",
+  financial: "bg-gray-500",
   other: "bg-gray-400",
 };
 
@@ -190,7 +190,7 @@ export default function CalendarContent() {
                               className={cn(
                                 "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium truncate",
                                 overdue
-                                  ? "bg-red-100 text-red-700"
+                                  ? "bg-gray-100 text-gray-700"
                                   : "bg-gray-100 text-gray-600"
                               )}
                               title={`${s.name} · ${fmt(s.price)}`}
@@ -225,13 +225,13 @@ export default function CalendarContent() {
                       {selectedSubs.map((s) => {
                         const overdue = daysUntil(s.next_billing_date) < 0;
                         return (
-                          <div key={s.id} className={cn("flex items-center gap-2 p-2 rounded-lg", overdue ? "bg-red-50" : "bg-gray-50")}>
+                          <div key={s.id} className={cn("flex items-center gap-2 p-2 rounded-lg", overdue ? "bg-gray-50" : "bg-gray-50")}>
                             <ServiceIcon name={s.name} size={18} />
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-gray-900 truncate">{s.name}</p>
                               <p className="text-[10px] text-gray-400">{CATEGORY_LABELS[s.category] ?? s.category}</p>
                             </div>
-                            <p className={cn("text-xs font-bold flex-shrink-0", overdue ? "text-red-600" : "text-gray-700")}>
+                            <p className={cn("text-xs font-bold flex-shrink-0", overdue ? "text-gray-600" : "text-gray-700")}>
                               {fmt(s.price)}
                             </p>
                           </div>
@@ -251,14 +251,14 @@ export default function CalendarContent() {
                           onClick={() => setSelectedDay(day)}
                           className={cn(
                             "w-full p-2.5 rounded-xl transition-colors text-left",
-                            overdue ? "bg-red-50 hover:bg-red-100" : "bg-gray-50 hover:bg-gray-100"
+                            overdue ? "bg-gray-50 hover:bg-gray-100" : "bg-gray-50 hover:bg-gray-100"
                           )}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className={cn("text-xs font-bold", overdue ? "text-red-700" : "text-gray-700")}>
+                            <span className={cn("text-xs font-bold", overdue ? "text-gray-700" : "text-gray-700")}>
                               {MONTH_NAMES[month]} {day}
                             </span>
-                            <span className={cn("text-[10px] font-semibold", overdue ? "text-red-500" : "text-gray-400")}>
+                            <span className={cn("text-[10px] font-semibold", overdue ? "text-gray-500" : "text-gray-400")}>
                               {subsThisDay.length} · {fmt(Math.round(total))}
                             </span>
                           </div>
@@ -268,7 +268,7 @@ export default function CalendarContent() {
                               return (
                                 <span key={s.id} className={cn(
                                   "inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium",
-                                  overdueS ? "bg-red-200/60 text-red-700" : "bg-white text-gray-600 border border-gray-200"
+                                  overdueS ? "bg-gray-200/60 text-gray-700" : "bg-white text-gray-600 border border-gray-200"
                                 )}>
                                   <ServiceIcon name={s.name} size={12} />
                                   {s.name}
@@ -334,7 +334,7 @@ export default function CalendarContent() {
                     ))}
                     <div className="pt-2 border-t border-gray-100 space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-gray-500 flex-shrink-0" />
                         <span className="text-xs text-gray-600">Overdue</span>
                       </div>
                       <div className="flex items-center gap-2">

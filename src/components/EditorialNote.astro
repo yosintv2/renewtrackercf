@@ -1,0 +1,11 @@
+---
+interface Props {
+  updated?: string;
+}
+const { updated = "December 28, 2026" } = Astro.props;
+---
+
+<p class="rt-editorial-note">
+  Reviewed by the <a href="/about">RenewTracker Editorial Team</a> · Last updated {updated} · <a href="/editorial-policy">How we verify prices</a>.
+  Prices and plan details are checked against official provider pages and can change at any time — confirm the current price before you renew.
+</p>
